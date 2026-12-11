@@ -36,7 +36,7 @@ const LoginScreen = ({ navigation }) => {
   };
 
   const handleForgotPassword = () => {
-    // TODO: Navigate to ForgotPassword screen when added
+    navigation?.navigate?.('ForgotPassword');
   };
 
   const handleSignUp = () => {

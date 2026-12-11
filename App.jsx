@@ -1,11 +1,11 @@
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import LoginScreen from './src/screens/Auth/Login/Index';
+import StackNavigation from './src/navigation/StackNavigation';
 
 function App() {
   return (
     <SafeAreaProvider>
-      <LoginScreen />
+      <StackNavigation />
     </SafeAreaProvider>
   );
 }
