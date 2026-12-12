@@ -10,23 +10,10 @@ import {
 } from '../../../constants/Display';
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    backgroundColor: COLORS.white,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  keyboardView: {
-    flex: 1,
-  },
   scrollContent: {
-    flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: hp(4),
+    paddingTop: hp(3),
+    paddingBottom: hp(5),
   },
   headerContainer: {
     alignItems: 'center',
@@ -77,6 +64,20 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.semiBold,
     fontWeight: '600',
     color: COLORS.primary,
+  },
+  statusBanner: {
+    width: '100%',
+    backgroundColor: COLORS.primaryLight,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: hp(1.2),
+    marginBottom: hp(1.8),
+  },
+  statusBannerText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONT_FAMILY.medium,
+    color: COLORS.primaryDark,
+    textAlign: 'center',
   },
   signInButton: {
     marginBottom: hp(2.8),

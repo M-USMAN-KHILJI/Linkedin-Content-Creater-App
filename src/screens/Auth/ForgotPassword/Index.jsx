@@ -1,29 +1,41 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ImageBackground,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  ScrollView,
-  Platform,
-  StatusBar,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Lock, Mail } from 'lucide-react-native';
+import React, { useRef } from 'react';
+import { View, TouchableOpacity, Text, Keyboard } from 'react-native';
+import { useDispatch } from 'react-redux';
+import { Lock, Mail } from 'lucide-react-native';
 
+import AuthHeroHeader from '../../../components/AuthHeroHeader/Index';
+import AuthScreenContainer from '../../../components/AuthScreenContainer/Index';
 import CustomButton from '../../../components/CustomButton/Index';
 import CustomInput from '../../../components/CustomInput/Index';
 import { COLORS, wp } from '../../../constants/Display';
+import { useAuthForm } from '../../../hooks/useAuthForm';
+import { setResetEmail } from '../../../store/slices/authSlice';
+import { forgotPasswordSchema } from '../../../utils/authValidation';
 import styles from './Style';
 
-const backgroundImage = require('../../../assets/background image.png');
+const INITIAL_VALUES = {
+  email: '',
+};
 
 const ForgotPasswordScreen = ({ navigation }) => {
-  const [email, setEmail] = useState('');
+  const emailRef = useRef(null);
+  const dispatch = useDispatch();
 
-  const handleSendResetLink = () => {
-    // TODO: Connect password reset API
+  const { values, errors, setFieldValue, handleBlur, validateAll } =
+    useAuthForm(forgotPasswordSchema, INITIAL_VALUES);
+
+  const handleSendCode = () => {
+    const result = validateAll();
+
+    if (!result.success) {
+      emailRef.current?.focus();
+      return;
+    }
+
+    Keyboard.dismiss();
+    dispatch(setResetEmail(result.data.email));
+    navigation?.navigate?.('OtpVerification');
+    // TODO: Connect send-OTP API
   };
 
   const handleBackToLogin = () => {
@@ -31,72 +43,46 @@ const ForgotPasswordScreen = ({ navigation }) => {
   };
 
   return (
-    <ImageBackground
-      source={backgroundImage}
-      style={styles.background}
-      resizeMode="cover"
-    >
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="transparent"
-        translucent
+    <AuthScreenContainer contentContainerStyle={styles.scrollContent}>
+      <AuthHeroHeader
+        icon={<Lock size={wp(11)} color={COLORS.primary} />}
+        title="Forgot Password?"
+        subtitle="Enter your email address and we'll send you a verification code to reset your password."
+        onBackPress={handleBackToLogin}
       />
-      <SafeAreaView style={styles.safeArea}>
-        <KeyboardAvoidingView
-          style={styles.keyboardView}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+
+      <View style={styles.contentContainer}>
+        <CustomInput
+          ref={emailRef}
+          value={values.email}
+          onChangeText={text => setFieldValue('email', text)}
+          onBlur={() => handleBlur('email')}
+          placeholder="Email address"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          textContentType="emailAddress"
+          autoComplete="email"
+          returnKeyType="done"
+          onSubmitEditing={handleSendCode}
+          error={errors.email}
+          leftIcon={<Mail size={wp(5)} color={COLORS.textPrimary} />}
+        />
+
+        <CustomButton
+          title="Send Code"
+          onPress={handleSendCode}
+          style={styles.sendButton}
+        />
+
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={handleBackToLogin}
+          style={styles.backToLoginBtn}
         >
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleBackToLogin}
-              style={styles.backButton}
-            >
-              <ArrowLeft size={wp(6)} color={COLORS.textPrimary} />
-            </TouchableOpacity>
-
-            <View style={styles.contentContainer}>
-              <View style={styles.iconCircle}>
-                <Lock size={wp(11)} color={COLORS.primary} />
-              </View>
-
-              <Text style={styles.title}>Forgot Password?</Text>
-              <Text style={styles.subtitle}>
-                Enter your email address and we&apos;ll send you a link to reset
-                your password.
-              </Text>
-
-              <CustomInput
-                value={email}
-                onChangeText={setEmail}
-                placeholder="Email address"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                leftIcon={<Mail size={wp(5)} color={COLORS.textPrimary} />}
-              />
-
-              <CustomButton
-                title="Send Reset Link"
-                onPress={handleSendResetLink}
-                style={styles.sendButton}
-              />
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleBackToLogin}
-                style={styles.backToLoginBtn}
-              >
-                <Text style={styles.backToLoginText}>Back to Login</Text>
-              </TouchableOpacity>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </ImageBackground>
+          <Text style={styles.backToLoginText}>Back to Login</Text>
+        </TouchableOpacity>
+      </View>
+    </AuthScreenContainer>
   );
 };
 

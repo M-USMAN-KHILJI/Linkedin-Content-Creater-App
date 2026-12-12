@@ -1,0 +1,197 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Keyboard,
+  NativeModules,
+  Platform,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import { ShieldCheck } from 'lucide-react-native';
+
+import AuthHeroHeader from '../../../components/AuthHeroHeader/Index';
+import AuthScreenContainer from '../../../components/AuthScreenContainer/Index';
+import CustomButton from '../../../components/CustomButton/Index';
+import OtpCodeField from '../../../components/OtpCodeField/Index';
+import { COLORS, wp } from '../../../constants/Display';
+import { setOtpVerified } from '../../../store/slices/authSlice';
+import { otpSchema, validateWithSchema } from '../../../utils/authValidation';
+import styles from './Style';
+
+const RESEND_SECONDS = 30;
+const OTP_DIGITS = 6;
+
+const OtpVerificationScreen = ({ navigation }) => {
+  const otpRef = useRef(null);
+  const dispatch = useDispatch();
+
+  const resetEmail = useSelector(state => state.auth.resetEmail);
+  const mockOtpCode = useSelector(state => state.auth.mockOtpCode);
+
+  const [otp, setOtp] = useState('');
+  const [error, setError] = useState('');
+  const [resendTimer, setResendTimer] = useState(RESEND_SECONDS);
+  const [resendMessage, setResendMessage] = useState('');
+
+  // Auto-read SMS OTP on Android when react-native-otp-verify native module is linked
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !NativeModules.OtpVerify) {
+      return undefined;
+    }
+
+    let otpVerifyModule = null;
+    try {
+      otpVerifyModule = require('react-native-otp-verify');
+      otpVerifyModule.startOtpListener(message => {
+        const match = /(\d{6})/.exec(message || '');
+        if (match && match[1]) {
+          const detectedCode = match[1];
+          setOtp(detectedCode);
+          setError('');
+          otpRef.current?.setValue?.(detectedCode);
+        }
+      });
+    } catch {
+      // Safe fallback when SMS Retriever is unavailable on the device
+    }
+
+    return () => {
+      try {
+        otpVerifyModule?.removeListener?.();
+      } catch {
+        // Ignore cleanup errors
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (resendTimer <= 0) {
+      return undefined;
+    }
+
+    const timer = setInterval(() => {
+      setResendTimer(prev => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [resendTimer]);
+
+  const handleGoBack = () => {
+    navigation?.goBack?.();
+  };
+
+  const handleOtpChange = text => {
+    setOtp(text);
+    if (error) {
+      setError('');
+    }
+    if (resendMessage) {
+      setResendMessage('');
+    }
+  };
+
+  const handleVerifyCode = () => {
+    setResendMessage('');
+    const validation = validateWithSchema(otpSchema, { otp });
+
+    if (!validation.success) {
+      setError(validation.errors.otp);
+      otpRef.current?.focus?.();
+      return;
+    }
+
+    if (validation.data.otp !== mockOtpCode) {
+      setError('Invalid verification code. Please check and try again.');
+      otpRef.current?.focus?.();
+      return;
+    }
+
+    Keyboard.dismiss();
+    setError('');
+    dispatch(setOtpVerified(true));
+    navigation?.navigate?.('ResetPassword');
+    // TODO: Connect verify-OTP API
+  };
+
+  const handleResendCode = () => {
+    if (resendTimer > 0) {
+      return;
+    }
+
+    setOtp('');
+    setError('');
+    otpRef.current?.clear?.();
+    setResendTimer(RESEND_SECONDS);
+    setResendMessage(
+      resetEmail
+        ? `A new verification code was sent to ${resetEmail}.`
+        : 'A new verification code was sent to your email.',
+    );
+    // TODO: Connect resend-OTP API
+  };
+
+  return (
+    <AuthScreenContainer contentContainerStyle={styles.scrollContent}>
+      <AuthHeroHeader
+        icon={<ShieldCheck size={wp(11)} color={COLORS.primary} />}
+        title="Verify Code"
+        subtitle="Enter the 6-digit verification code sent to:"
+        onBackPress={handleGoBack}
+      />
+
+      <View style={styles.contentContainer}>
+        <View style={styles.emailBadge}>
+          <Text style={styles.emailText} numberOfLines={1}>
+            {resetEmail || 'No email selected'}
+          </Text>
+        </View>
+
+        <OtpCodeField
+          ref={otpRef}
+          numberOfDigits={OTP_DIGITS}
+          onTextChange={handleOtpChange}
+          onFilled={handleOtpChange}
+          error={error}
+          style={styles.otpWrapper}
+        />
+
+        <Text style={styles.mockHintText}>
+          Demo code for verification: {mockOtpCode}
+        </Text>
+
+        {resendMessage ? (
+          <View style={styles.statusBanner}>
+            <Text style={styles.statusBannerText}>{resendMessage}</Text>
+          </View>
+        ) : null}
+
+        <CustomButton
+          title="Verify Code"
+          onPress={handleVerifyCode}
+          style={styles.verifyButton}
+        />
+
+        <View style={styles.resendRow}>
+          <Text style={styles.resendPrompt}>Didn&apos;t receive the code? </Text>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleResendCode}
+            disabled={resendTimer > 0}
+          >
+            <Text
+              style={[
+                styles.resendLink,
+                resendTimer > 0 && styles.resendLinkDisabled,
+              ]}
+            >
+              {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend Code'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </AuthScreenContainer>
+  );
+};
+
+export default OtpVerificationScreen;

@@ -6,6 +6,8 @@ import SplashScreen from '../screens/Splash Screen/index';
 import LoginScreen from '../screens/Auth/Login/Index';
 import SignUpScreen from '../screens/Auth/SignUp/Index';
 import ForgotPasswordScreen from '../screens/Auth/ForgotPassword/Index';
+import OtpVerificationScreen from '../screens/Auth/OtpVerification/Index';
+import ResetPasswordScreen from '../screens/Auth/ResetPassword/Index';
 
 const Stack = createNativeStackNavigator();
 
@@ -20,6 +22,11 @@ const StackNavigation = () => {
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
         <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+        <Stack.Screen
+          name="OtpVerification"
+          component={OtpVerificationScreen}
+        />
+        <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

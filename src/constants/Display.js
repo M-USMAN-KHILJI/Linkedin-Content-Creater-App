@@ -8,6 +8,7 @@ export { wp, hp };
 export const COLORS = {
   primary: '#0A78F2',
   primaryDark: '#005EC4',
+  primaryLight: '#E6F0FD',
   white: '#FFFFFF',
   black: '#111827',
   textPrimary: '#111827',
@@ -17,6 +18,8 @@ export const COLORS = {
   divider: '#D1D5DB',
   inputBg: '#FFFFFF',
   error: '#EF4444',
+  success: '#16A34A',
+  successLight: '#DCFCE7',
   transparent: 'transparent',
 };
 
