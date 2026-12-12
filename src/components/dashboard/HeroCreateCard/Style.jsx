@@ -1,0 +1,103 @@
+import { StyleSheet } from 'react-native';
+import {
+  COLORS,
+  FONT_FAMILY,
+  FONT_SIZE,
+  RADIUS,
+  SPACING,
+  hp,
+  wp,
+} from '../../../constants/Display';
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.lg,
+    marginBottom: hp(2.2),
+    overflow: 'hidden',
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
+    elevation: 5,
+  },
+  decorCircleLarge: {
+    position: 'absolute',
+    top: -wp(14),
+    right: -wp(10),
+    width: wp(42),
+    height: wp(42),
+    borderRadius: wp(21),
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  decorCircleSmall: {
+    position: 'absolute',
+    bottom: -wp(10),
+    right: wp(12),
+    width: wp(24),
+    height: wp(24),
+    borderRadius: wp(12),
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  topBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.white,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: hp(0.45),
+    borderRadius: RADIUS.pill,
+    gap: wp(1.5),
+    marginBottom: hp(1.4),
+  },
+  topBadgeText: {
+    fontSize: FONT_SIZE.xs,
+    fontFamily: FONT_FAMILY.semiBold,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  title: {
+    fontSize: FONT_SIZE.xl,
+    fontFamily: FONT_FAMILY.bold,
+    fontWeight: '700',
+    color: COLORS.white,
+    marginBottom: hp(0.8),
+  },
+  subtitle: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONT_FAMILY.regular,
+    color: COLORS.primaryLight,
+    lineHeight: hp(2.3),
+    marginBottom: hp(2),
+  },
+  ctaButton: {
+    backgroundColor: COLORS.white,
+    height: hp(5.8),
+    borderRadius: RADIUS.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: wp(2),
+    marginBottom: hp(1.4),
+  },
+  ctaText: {
+    fontSize: FONT_SIZE.md,
+    fontFamily: FONT_FAMILY.bold,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  safetyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: wp(1.5),
+  },
+  safetyText: {
+    fontSize: FONT_SIZE.xs,
+    fontFamily: FONT_FAMILY.medium,
+    color: COLORS.primaryLight,
+  },
+});
+
+export default styles;

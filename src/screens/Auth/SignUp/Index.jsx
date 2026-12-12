@@ -57,6 +57,7 @@ const SignUpScreen = ({ navigation }) => {
 
     Keyboard.dismiss();
     setStatusMessage(`Account validation passed for ${result.data.email}`);
+    navigation?.replace?.('MainTabs');
     // TODO: Connect create account API
   };
 

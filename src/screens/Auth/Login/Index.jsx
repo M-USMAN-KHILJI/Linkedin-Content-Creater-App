@@ -48,6 +48,7 @@ const LoginScreen = ({ navigation }) => {
 
     Keyboard.dismiss();
     setStatusMessage(`Signed in validation passed for ${result.data.email}`);
+    navigation?.replace?.('MainTabs');
     // TODO: Connect email/password sign-in API
   };
 
