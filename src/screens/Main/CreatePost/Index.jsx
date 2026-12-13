@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { BookmarkCheck, RotateCcw, Sparkles } from 'lucide-react-native';
+import { BookmarkCheck, Pencil, Sparkles } from 'lucide-react-native';
 
 import CustomButton from '../../../components/CustomButton/Index';
 import GenerationProgressCard from '../../../components/post/GenerationProgressCard/Index';
@@ -43,13 +43,19 @@ const CreatePostScreen = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [stageIndex, setStageIndex] = useState(0);
   const [generatedPost, setGeneratedPost] = useState(null);
+  const [showForm, setShowForm] = useState(true);
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
 
   const timersRef = useRef([]);
+
+  const isPromptLocked =
+    savePrompt && !!savedPrompt && !isEditingPrompt;
 
   useEffect(() => {
     if (savePromptEnabled && savedPrompt) {
       setPrompt(savedPrompt);
       setSavePrompt(true);
+      setIsEditingPrompt(false);
     }
   }, [savePromptEnabled, savedPrompt]);
 
@@ -64,7 +70,12 @@ const CreatePostScreen = () => {
     setSavePrompt(nextValue);
     if (!nextValue) {
       dispatch(clearSavedPrompt());
+      setIsEditingPrompt(false);
     }
+  };
+
+  const handleEditSavedPrompt = () => {
+    setIsEditingPrompt(true);
   };
 
   const handleGeneratePost = () => {
@@ -81,8 +92,10 @@ const CreatePostScreen = () => {
     Keyboard.dismiss();
     setPromptError('');
     setGeneratedPost(null);
+    setShowForm(false);
     setIsGenerating(true);
     setStageIndex(0);
+    setIsEditingPrompt(false);
 
     dispatch(setSavedPromptConfig({ prompt: trimmed, save: savePrompt }));
 
@@ -97,7 +110,8 @@ const CreatePostScreen = () => {
         postId: `post_${idSuffix}`,
         jobId: `job_${idSuffix}`,
         topic: trimmed,
-        postText: `${trimmed}\n\nKey takeaways from recent industry research:\n• Teams adopting structured AI workflows see faster iteration without sacrificing quality.\n• Human review remains essential for brand voice, accuracy, and trust.\n\nWhat has been your experience? Share your thoughts below.`,
+        postText:
+          'Key takeaways from recent industry research:\n• Teams adopting structured AI workflows see faster iteration without sacrificing quality.\n• Human review remains essential for brand voice, accuracy, and trust.\n\nWhat has been your experience? Share your thoughts below.',
         hashtags: [
           '#LinkedInAI',
           '#ThoughtLeadership',
@@ -133,30 +147,22 @@ const CreatePostScreen = () => {
     timersRef.current.push(t1, t2, t3);
   };
 
-  const handleAcceptPost = post => {
-    dispatch(
-      updatePostStatus({ postId: post.postId, status: POST_STATUS.PUBLISHED }),
-    );
-    setGeneratedPost(prev =>
-      prev ? { ...prev, status: POST_STATUS.PUBLISHED } : prev,
-    );
-  };
-
-  const handleRejectPost = post => {
-    dispatch(
-      updatePostStatus({ postId: post.postId, status: POST_STATUS.REJECTED }),
-    );
-    setGeneratedPost(prev =>
-      prev ? { ...prev, status: POST_STATUS.REJECTED } : prev,
-    );
-  };
-
-  const handleReset = () => {
+  const handlePostDecision = (post, status) => {
+    dispatch(updatePostStatus({ postId: post.postId, status }));
     setGeneratedPost(null);
+    setShowForm(true);
     setPromptError('');
     if (!savePrompt) {
       setPrompt('');
     }
+  };
+
+  const handleAcceptPost = post => {
+    handlePostDecision(post, POST_STATUS.PUBLISHED);
+  };
+
+  const handleRejectPost = post => {
+    handlePostDecision(post, POST_STATUS.REJECTED);
   };
 
   return (
@@ -185,74 +191,82 @@ const CreatePostScreen = () => {
             </Text>
           </View>
 
-          <View style={styles.formCard}>
-            <View style={styles.labelRow}>
-              <Text style={styles.label}>Topic / Prompt</Text>
-              {savePromptEnabled && savedPrompt ? (
-                <View style={styles.savedPill}>
-                  <BookmarkCheck size={wp(3.4)} color={COLORS.primaryDark} />
-                  <Text style={styles.savedPillText}>Saved Prompt</Text>
-                </View>
+          {showForm ? (
+            <View style={styles.formCard}>
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>Topic / Prompt</Text>
+                {savePromptEnabled && savedPrompt ? (
+                  <View style={styles.savedPill}>
+                    <BookmarkCheck size={wp(3.4)} color={COLORS.primaryDark} />
+                    <Text style={styles.savedPillText}>Saved Prompt</Text>
+                  </View>
+                ) : null}
+              </View>
+
+              <View style={styles.promptInputWrapper}>
+                <TextInput
+                  value={prompt}
+                  onChangeText={text => {
+                    setPrompt(text);
+                    if (promptError) {
+                      setPromptError('');
+                    }
+                  }}
+                  placeholder="e.g., Write about how AI agents are transforming customer support teams in 2026..."
+                  placeholderTextColor={COLORS.placeholder}
+                  multiline
+                  textAlignVertical="top"
+                  editable={!isGenerating && !isPromptLocked}
+                  style={[
+                    styles.promptInput,
+                    isPromptLocked ? styles.promptInputLocked : null,
+                    promptError ? styles.promptInputError : null,
+                  ]}
+                />
+                {isPromptLocked ? (
+                  <TouchableOpacity
+                    activeOpacity={0.75}
+                    onPress={handleEditSavedPrompt}
+                    style={styles.editIconBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit saved prompt"
+                  >
+                    <Pencil size={wp(4)} color={COLORS.primary} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              {promptError ? (
+                <Text style={styles.errorText}>{promptError}</Text>
               ) : null}
-            </View>
 
-            <TextInput
-              value={prompt}
-              onChangeText={text => {
-                setPrompt(text);
-                if (promptError) {
-                  setPromptError('');
+              <PromptCheckbox
+                checked={savePrompt}
+                onToggle={handleToggleSavePrompt}
+                label="Save prompt for future posts"
+                hint={
+                  savePrompt
+                    ? 'Your prompt is saved and will be reused automatically. Tap the pencil to edit it.'
+                    : 'Leave unchecked to enter a fresh prompt each time.'
                 }
-              }}
-              placeholder="e.g., Write about how AI agents are transforming customer support teams in 2026..."
-              placeholderTextColor={COLORS.placeholder}
-              multiline
-              textAlignVertical="top"
-              editable={!isGenerating}
-              style={[
-                styles.promptInput,
-                promptError ? styles.promptInputError : null,
-              ]}
-            />
-            {promptError ? (
-              <Text style={styles.errorText}>{promptError}</Text>
-            ) : null}
+              />
 
-            <PromptCheckbox
-              checked={savePrompt}
-              onToggle={handleToggleSavePrompt}
-              label="Save prompt for future posts"
-              hint={
-                savePrompt
-                  ? 'Your prompt is saved and will be reused automatically.'
-                  : 'Leave unchecked to enter a fresh prompt each time.'
-              }
-            />
-
-            <CustomButton
-              title={isGenerating ? 'Generating...' : 'Generate Post'}
-              onPress={handleGeneratePost}
-              loading={isGenerating}
-              disabled={isGenerating}
-            />
-          </View>
+              <CustomButton
+                title={isGenerating ? 'Generating...' : 'Generate Post'}
+                onPress={handleGeneratePost}
+                loading={isGenerating}
+                disabled={isGenerating}
+              />
+            </View>
+          ) : null}
 
           {isGenerating ? (
             <GenerationProgressCard currentStageIndex={stageIndex} />
           ) : null}
 
-          {generatedPost ? (
+          {!showForm && !isGenerating && generatedPost ? (
             <View style={styles.previewSection}>
               <View style={styles.previewHeader}>
                 <Text style={styles.previewTitle}>Generated Post Preview</Text>
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={handleReset}
-                  style={styles.resetBtn}
-                >
-                  <RotateCcw size={wp(3.8)} color={COLORS.primary} />
-                  <Text style={styles.resetText}>New</Text>
-                </TouchableOpacity>
               </View>
 
               <PostPreviewCard

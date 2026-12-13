@@ -99,6 +99,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.primaryDark,
   },
+  promptInputWrapper: {
+    position: 'relative',
+  },
   promptInput: {
     minHeight: hp(14),
     backgroundColor: COLORS.surfaceMuted,
@@ -106,14 +109,30 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
     padding: SPACING.md,
+    paddingRight: wp(11),
     fontSize: FONT_SIZE.sm,
     fontFamily: FONT_FAMILY.regular,
     color: COLORS.textPrimary,
     lineHeight: hp(2.4),
     marginBottom: hp(1),
   },
+  promptInputLocked: {
+    backgroundColor: COLORS.border,
+    color: COLORS.textSecondary,
+  },
   promptInputError: {
     borderColor: COLORS.error,
+  },
+  editIconBtn: {
+    position: 'absolute',
+    top: hp(1),
+    right: wp(2.5),
+    width: wp(8),
+    height: wp(8),
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorText: {
     fontSize: FONT_SIZE.xs,
@@ -135,19 +154,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.bold,
     fontWeight: '700',
     color: COLORS.textPrimary,
-  },
-  resetBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: wp(1),
-    paddingVertical: hp(0.4),
-    paddingHorizontal: SPACING.xs,
-  },
-  resetText: {
-    fontSize: FONT_SIZE.sm,
-    fontFamily: FONT_FAMILY.semiBold,
-    fontWeight: '600',
-    color: COLORS.primary,
   },
 });
 
