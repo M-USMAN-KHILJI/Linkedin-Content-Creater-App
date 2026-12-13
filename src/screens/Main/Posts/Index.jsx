@@ -19,7 +19,7 @@ const FILTERS = [
   { key: POST_STATUS.DRAFT, label: 'Draft' },
 ];
 
-const PostsScreen = ({ route }) => {
+const PostsScreen = ({ route, navigation }) => {
   const posts = useSelector(state => state.content.posts);
 
   const [activeFilter, setActiveFilter] = useState(
@@ -64,6 +64,10 @@ const PostsScreen = ({ route }) => {
 
   const activeFilterLabel =
     FILTERS.find(filter => filter.key === activeFilter)?.label || 'All';
+
+  const handleOpenPost = post => {
+    navigation?.navigate?.('PostDetail', { postId: post.postId });
+  };
 
   const renderEmptyState = () => {
     const hasQuery = searchQuery.trim().length > 0;
@@ -131,7 +135,13 @@ const PostsScreen = ({ route }) => {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        renderItem={({ item }) => <RecentPostCard post={item} />}
+        renderItem={({ item }) => (
+          <RecentPostCard
+            post={item}
+            onPress={handleOpenPost}
+            showAction={false}
+          />
+        )}
         ListEmptyComponent={renderEmptyState}
       />
     </SafeAreaView>

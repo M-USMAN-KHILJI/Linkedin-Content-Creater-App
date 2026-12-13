@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { BookmarkCheck, Pencil, Sparkles } from 'lucide-react-native';
 
+import ConnectLinkedInModal from '../../../components/post/ConnectLinkedInModal/Index';
 import CustomButton from '../../../components/CustomButton/Index';
 import GenerationProgressCard from '../../../components/post/GenerationProgressCard/Index';
 import PostPreviewCard from '../../../components/post/PostPreviewCard/Index';
@@ -26,6 +27,7 @@ import {
   setSavedPromptConfig,
   updatePostStatus,
 } from '../../../store/slices/contentSlice';
+import { connectLinkedIn } from '../../../store/slices/linkedinSlice';
 import styles from './Style';
 
 const CreatePostScreen = () => {
@@ -34,6 +36,7 @@ const CreatePostScreen = () => {
   const savePromptEnabled = useSelector(
     state => state.content.savePromptEnabled,
   );
+  const linkedInConnected = useSelector(state => state.linkedin.connected);
 
   const [prompt, setPrompt] = useState(
     savePromptEnabled ? savedPrompt : '',
@@ -45,8 +48,11 @@ const CreatePostScreen = () => {
   const [generatedPost, setGeneratedPost] = useState(null);
   const [showForm, setShowForm] = useState(true);
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
+  const [isConnectingLinkedIn, setIsConnectingLinkedIn] = useState(false);
 
   const timersRef = useRef([]);
+  const connectTimerRef = useRef(null);
 
   const isPromptLocked =
     savePrompt && !!savedPrompt && !isEditingPrompt;
@@ -62,6 +68,9 @@ const CreatePostScreen = () => {
   useEffect(() => {
     return () => {
       timersRef.current.forEach(t => clearTimeout(t));
+      if (connectTimerRef.current) {
+        clearTimeout(connectTimerRef.current);
+      }
     };
   }, []);
 
@@ -89,8 +98,33 @@ const CreatePostScreen = () => {
       return;
     }
 
-    Keyboard.dismiss();
     setPromptError('');
+
+    if (!linkedInConnected) {
+      Keyboard.dismiss();
+      setIsLinkedInModalVisible(true);
+      return;
+    }
+
+    startGeneration(trimmed);
+  };
+
+  const handleConnectLinkedIn = () => {
+    setIsConnectingLinkedIn(true);
+    connectTimerRef.current = setTimeout(() => {
+      dispatch(connectLinkedIn());
+      setIsConnectingLinkedIn(false);
+      setIsLinkedInModalVisible(false);
+      startGeneration(prompt.trim());
+    }, 900);
+  };
+
+  const handleCloseLinkedInModal = () => {
+    setIsLinkedInModalVisible(false);
+  };
+
+  const startGeneration = trimmed => {
+    Keyboard.dismiss();
     setGeneratedPost(null);
     setShowForm(false);
     setIsGenerating(true);
@@ -278,6 +312,13 @@ const CreatePostScreen = () => {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ConnectLinkedInModal
+        visible={isLinkedInModalVisible}
+        onClose={handleCloseLinkedInModal}
+        onConnect={handleConnectLinkedIn}
+        connecting={isConnectingLinkedIn}
+      />
     </SafeAreaView>
   );
 };

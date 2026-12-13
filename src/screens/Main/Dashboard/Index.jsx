@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   CheckCircle2,
   Clock,
@@ -25,18 +26,16 @@ import StatsCard from '../../../components/dashboard/StatsCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import {
   MOCK_ACTIVE_JOB,
-  MOCK_LINKEDIN_CONNECTION,
-  MOCK_POSTS,
   POST_STATUS,
 } from '../../../services/content/mockDashboardData';
+import { toggleLinkedInConnection } from '../../../store/slices/linkedinSlice';
 import styles from './Style';
 
 const DashboardScreen = ({ navigation }) => {
+  const dispatch = useDispatch();
   const [refreshing, setRefreshing] = useState(false);
-  const [linkedInAccount, setLinkedInAccount] = useState(
-    MOCK_LINKEDIN_CONNECTION,
-  );
-  const [posts] = useState(MOCK_POSTS);
+  const linkedInAccount = useSelector(state => state.linkedin);
+  const posts = useSelector(state => state.content.posts);
   const [activeJob] = useState(MOCK_ACTIVE_JOB);
 
   const counts = useMemo(() => {
@@ -89,11 +88,7 @@ const DashboardScreen = ({ navigation }) => {
           text: linkedInAccount.connected
             ? 'Simulate Disconnect'
             : 'Simulate Connect',
-          onPress: () =>
-            setLinkedInAccount(prev => ({
-              ...prev,
-              connected: !prev.connected,
-            })),
+          onPress: () => dispatch(toggleLinkedInConnection()),
         },
         { text: 'Close', style: 'cancel' },
       ],
@@ -115,7 +110,7 @@ const DashboardScreen = ({ navigation }) => {
   };
 
   const handlePostPress = post => {
-    Alert.alert(post.topic, `Status: ${post.status} (v${post.version})\n\n${post.postText}`);
+    navigation?.navigate?.('PostDetail', { postId: post.postId });
   };
 
   return (

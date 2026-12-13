@@ -13,7 +13,7 @@ const ACTION_LABEL = {
   [POST_STATUS.REJECTED]: 'View Archived',
 };
 
-const RecentPostCard = ({ post, onPress }) => {
+const RecentPostCard = ({ post, onPress, showAction = true }) => {
   const actionLabel = ACTION_LABEL[post.status] || 'Open';
   const isRejected = post.status === POST_STATUS.REJECTED;
 
@@ -51,20 +51,22 @@ const RecentPostCard = ({ post, onPress }) => {
           </View>
         </View>
 
-        <View style={styles.actionRow}>
-          <Text
-            style={[
-              styles.actionText,
-              isRejected && styles.actionTextMuted,
-            ]}
-          >
-            {actionLabel}
-          </Text>
-          <ChevronRight
-            size={wp(4)}
-            color={isRejected ? COLORS.mutedText : COLORS.primary}
-          />
-        </View>
+        {showAction ? (
+          <View style={styles.actionRow}>
+            <Text
+              style={[
+                styles.actionText,
+                isRejected && styles.actionTextMuted,
+              ]}
+            >
+              {actionLabel}
+            </Text>
+            <ChevronRight
+              size={wp(4)}
+              color={isRejected ? COLORS.mutedText : COLORS.primary}
+            />
+          </View>
+        ) : null}
       </View>
     </TouchableOpacity>
   );

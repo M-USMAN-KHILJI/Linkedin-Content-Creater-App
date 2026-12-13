@@ -8,6 +8,7 @@ import SignUpScreen from '../screens/Auth/SignUp/Index';
 import ForgotPasswordScreen from '../screens/Auth/ForgotPassword/Index';
 import OtpVerificationScreen from '../screens/Auth/OtpVerification/Index';
 import ResetPasswordScreen from '../screens/Auth/ResetPassword/Index';
+import PostDetailScreen from '../screens/Main/PostDetail/Index';
 import ButtenNavigation from './ButtenNavigation';
 
 const Stack = createNativeStackNavigator();
@@ -29,6 +30,7 @@ const StackNavigation = () => {
         />
         <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
         <Stack.Screen name="MainTabs" component={ButtenNavigation} />
+        <Stack.Screen name="PostDetail" component={PostDetailScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
