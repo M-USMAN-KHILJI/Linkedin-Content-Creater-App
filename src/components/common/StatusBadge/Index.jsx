@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../AppText/Index';
 import { COLORS } from '../../../constants/Display';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
 import styles from './Style';
@@ -72,7 +73,7 @@ const StatusBadge = ({ status, style }) => {
         style,
       ]}
     >
-      <Text style={[styles.label, { color: config.text }]}>{config.label}</Text>
+      <AppText style={[styles.label, { color: config.text }]}>{config.label}</AppText>
     </View>
   );
 };

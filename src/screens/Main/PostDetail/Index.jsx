@@ -1,5 +1,7 @@
 import React from 'react';
-import { ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StatusBar, View } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { ArrowLeft } from 'lucide-react-native';
@@ -34,7 +36,7 @@ const PostDetailScreen = ({ route, navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
 
       <View style={styles.header}>
-        <TouchableOpacity
+        <AppTouchable
           activeOpacity={0.7}
           onPress={() => navigation?.goBack?.()}
           style={styles.backButton}
@@ -42,8 +44,8 @@ const PostDetailScreen = ({ route, navigation }) => {
           accessibilityLabel="Go back"
         >
           <ArrowLeft size={wp(5.6)} color={COLORS.textPrimary} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Post Details</Text>
+        </AppTouchable>
+        <AppText style={styles.headerTitle}>Post Details</AppText>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -61,7 +63,7 @@ const PostDetailScreen = ({ route, navigation }) => {
         </ScrollView>
       ) : (
         <View style={styles.notFound}>
-          <Text style={styles.notFoundText}>This post could not be found.</Text>
+          <AppText style={styles.notFoundText}>This post could not be found.</AppText>
         </View>
       )}
     </SafeAreaView>

@@ -1,12 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Keyboard,
-  NativeModules,
-  Platform,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Keyboard, NativeModules, Platform, View } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { useDispatch, useSelector } from 'react-redux';
 import { ShieldCheck } from 'lucide-react-native';
 
@@ -142,9 +137,9 @@ const OtpVerificationScreen = ({ navigation }) => {
 
       <View style={styles.contentContainer}>
         <View style={styles.emailBadge}>
-          <Text style={styles.emailText} numberOfLines={1}>
+          <AppText style={styles.emailText} numberOfLines={1}>
             {resetEmail || 'No email selected'}
-          </Text>
+          </AppText>
         </View>
 
         <OtpCodeField
@@ -156,13 +151,13 @@ const OtpVerificationScreen = ({ navigation }) => {
           style={styles.otpWrapper}
         />
 
-        <Text style={styles.mockHintText}>
+        <AppText style={styles.mockHintText}>
           Demo code for verification: {mockOtpCode}
-        </Text>
+        </AppText>
 
         {resendMessage ? (
           <View style={styles.statusBanner}>
-            <Text style={styles.statusBannerText}>{resendMessage}</Text>
+            <AppText style={styles.statusBannerText}>{resendMessage}</AppText>
           </View>
         ) : null}
 
@@ -173,21 +168,21 @@ const OtpVerificationScreen = ({ navigation }) => {
         />
 
         <View style={styles.resendRow}>
-          <Text style={styles.resendPrompt}>Didn&apos;t receive the code? </Text>
-          <TouchableOpacity
+          <AppText style={styles.resendPrompt}>Didn&apos;t receive the code? </AppText>
+          <AppTouchable
             activeOpacity={0.7}
             onPress={handleResendCode}
             disabled={resendTimer > 0}
           >
-            <Text
+            <AppText
               style={[
                 styles.resendLink,
                 resendTimer > 0 && styles.resendLinkDisabled,
               ]}
             >
               {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend Code'}
-            </Text>
-          </TouchableOpacity>
+            </AppText>
+          </AppTouchable>
         </View>
       </View>
     </AuthScreenContainer>

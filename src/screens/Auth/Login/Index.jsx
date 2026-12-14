@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, Keyboard } from 'react-native';
+import { View, Image, Keyboard } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
 
 import AuthScreenContainer from '../../../components/AuthScreenContainer/Index';
@@ -64,10 +66,10 @@ const LoginScreen = ({ navigation }) => {
     <AuthScreenContainer contentContainerStyle={styles.scrollContent}>
       <View style={styles.headerContainer}>
         <Image source={logoImage} style={styles.logo} resizeMode="contain" />
-        <Text style={styles.title}>Welcome Back!</Text>
-        <Text style={styles.subtitle}>
+        <AppText style={styles.title}>Welcome Back!</AppText>
+        <AppText style={styles.subtitle}>
           Sign in to continue to your account
-        </Text>
+        </AppText>
       </View>
 
       <CustomButton
@@ -75,7 +77,7 @@ const LoginScreen = ({ navigation }) => {
         onPress={handleLinkedInLogin}
         leftIcon={
           <View style={styles.linkedinBadge}>
-            <Text style={styles.linkedinBadgeText}>in</Text>
+            <AppText style={styles.linkedinBadgeText}>in</AppText>
           </View>
         }
       />
@@ -129,17 +131,17 @@ const LoginScreen = ({ navigation }) => {
         onRightIconPress={() => setIsPasswordVisible(prev => !prev)}
       />
 
-      <TouchableOpacity
+      <AppTouchable
         activeOpacity={0.7}
         onPress={handleForgotPassword}
         style={styles.forgotPasswordBtn}
       >
-        <Text style={styles.forgotPasswordText}>Forgot password?</Text>
-      </TouchableOpacity>
+        <AppText style={styles.forgotPasswordText}>Forgot password?</AppText>
+      </AppTouchable>
 
       {statusMessage ? (
         <View style={styles.statusBanner}>
-          <Text style={styles.statusBannerText}>{statusMessage}</Text>
+          <AppText style={styles.statusBannerText}>{statusMessage}</AppText>
         </View>
       ) : null}
 
@@ -150,10 +152,10 @@ const LoginScreen = ({ navigation }) => {
       />
 
       <View style={styles.footerContainer}>
-        <Text style={styles.footerText}>Don&apos;t have an account? </Text>
-        <TouchableOpacity activeOpacity={0.7} onPress={handleSignUp}>
-          <Text style={styles.signUpText}>Sign Up</Text>
-        </TouchableOpacity>
+        <AppText style={styles.footerText}>Don&apos;t have an account? </AppText>
+        <AppTouchable activeOpacity={0.7} onPress={handleSignUp}>
+          <AppText style={styles.signUpText}>Sign Up</AppText>
+        </AppTouchable>
       </View>
     </AuthScreenContainer>
   );

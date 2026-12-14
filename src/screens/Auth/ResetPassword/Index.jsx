@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { Keyboard, Text, TouchableOpacity, View } from 'react-native';
+import { Keyboard, View } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { useDispatch, useSelector } from 'react-redux';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 
@@ -135,7 +137,7 @@ const ResetPasswordScreen = ({ navigation, route }) => {
 
         {statusMessage ? (
           <View style={styles.statusBanner}>
-            <Text style={styles.statusBannerText}>{statusMessage}</Text>
+            <AppText style={styles.statusBannerText}>{statusMessage}</AppText>
           </View>
         ) : null}
 
@@ -146,13 +148,13 @@ const ResetPasswordScreen = ({ navigation, route }) => {
         />
 
         {statusMessage ? (
-          <TouchableOpacity
+          <AppTouchable
             activeOpacity={0.7}
             onPress={handleBackToLogin}
             style={styles.backToLoginBtn}
           >
-            <Text style={styles.backToLoginText}>Back to Login</Text>
-          </TouchableOpacity>
+            <AppText style={styles.backToLoginText}>Back to Login</AppText>
+          </AppTouchable>
         ) : null}
       </View>
     </AuthScreenContainer>

@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import {
   View,
-  Text,
   Image,
   ImageBackground,
   ActivityIndicator,
   StatusBar,
 } from 'react-native';
+import AppText from '../../components/common/AppText/Index';
 import { COLORS } from '../../constants/Display';
 import styles from './Style';
 
@@ -35,12 +35,12 @@ const SplashScreen = ({ navigation }) => {
       />
       <View style={styles.container}>
         <Image source={logoImage} style={styles.logo} resizeMode="contain" />
-        <Text style={styles.appName}>YourApp</Text>
-        <Text style={styles.tagline}>Smart. Simple. Together.</Text>
+        <AppText style={styles.appName}>YourApp</AppText>
+        <AppText style={styles.tagline}>Smart. Simple. Together.</AppText>
 
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={COLORS.primary} />
-          <Text style={styles.loadingText}>Loading...</Text>
+          <AppText style={styles.loadingText}>Loading...</AppText>
         </View>
       </View>
     </ImageBackground>

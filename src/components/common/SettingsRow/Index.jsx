@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../AppText/Index';
+import AppTouchable from '../AppTouchable/Index';
 import { ChevronRight } from 'lucide-react-native';
 import SwitchToggle from 'react-native-switch-toggle';
 import { COLORS, wp } from '../../../constants/Display';
@@ -24,7 +26,7 @@ const SettingsRow = ({
     : onPress;
 
   return (
-    <TouchableOpacity
+    <AppTouchable
       activeOpacity={0.7}
       onPress={handlePress}
       disabled={disabled}
@@ -39,10 +41,10 @@ const SettingsRow = ({
       ) : null}
 
       <View style={styles.textGroup}>
-        <Text style={[styles.label, destructive && styles.labelDestructive]}>
+        <AppText style={[styles.label, destructive && styles.labelDestructive]}>
           {label}
-        </Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        </AppText>
+        {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
       </View>
 
       {hasSwitch ? (
@@ -64,7 +66,7 @@ const SettingsRow = ({
           color={destructive ? COLORS.error : COLORS.mutedText}
         />
       ) : null}
-    </TouchableOpacity>
+    </AppTouchable>
   );
 };
 

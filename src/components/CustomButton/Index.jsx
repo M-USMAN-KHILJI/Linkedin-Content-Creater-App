@@ -1,5 +1,7 @@
 import React from 'react';
-import { TouchableOpacity, Text, View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
+import AppTouchable from '../common/AppTouchable/Index';
+import AppText from '../common/AppText/Index';
 import { COLORS } from '../../constants/Display';
 import styles from './Style';
 
@@ -13,7 +15,7 @@ const CustomButton = ({
   textStyle,
 }) => {
   return (
-    <TouchableOpacity
+    <AppTouchable
       activeOpacity={0.85}
       onPress={onPress}
       disabled={disabled || loading}
@@ -24,10 +26,10 @@ const CustomButton = ({
       ) : (
         <>
           {leftIcon ? <View style={styles.iconContainer}>{leftIcon}</View> : null}
-          <Text style={[styles.title, textStyle]}>{title}</Text>
+          <AppText style={[styles.title, textStyle]}>{title}</AppText>
         </>
       )}
-    </TouchableOpacity>
+    </AppTouchable>
   );
 };
 

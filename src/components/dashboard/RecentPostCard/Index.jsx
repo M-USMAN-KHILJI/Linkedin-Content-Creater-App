@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../../common/AppText/Index';
+import AppTouchable from '../../common/AppTouchable/Index';
 import { ChevronRight, Globe, Layers } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
@@ -18,7 +20,7 @@ const RecentPostCard = ({ post, onPress, showAction = true }) => {
   const isRejected = post.status === POST_STATUS.REJECTED;
 
   return (
-    <TouchableOpacity
+    <AppTouchable
       activeOpacity={0.85}
       onPress={() => onPress?.(post)}
       style={styles.card}
@@ -26,41 +28,41 @@ const RecentPostCard = ({ post, onPress, showAction = true }) => {
     >
       <View style={styles.topRow}>
         <StatusBadge status={post.status} />
-        <Text style={styles.timestamp}>{post.updatedAt}</Text>
+        <AppText style={styles.timestamp}>{post.updatedAt}</AppText>
       </View>
 
-      <Text style={styles.topic} numberOfLines={2}>
+      <AppText style={styles.topic} numberOfLines={2}>
         {post.topic}
-      </Text>
+      </AppText>
 
-      <Text style={styles.excerpt} numberOfLines={2}>
+      <AppText style={styles.excerpt} numberOfLines={2}>
         {post.postText}
-      </Text>
+      </AppText>
 
       <View style={styles.footerRow}>
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
             <Globe size={wp(3.5)} color={COLORS.mutedText} />
-            <Text style={styles.metaText}>
+            <AppText style={styles.metaText}>
               {post.sourcesCount} {post.sourcesCount === 1 ? 'source' : 'sources'}
-            </Text>
+            </AppText>
           </View>
           <View style={styles.metaItem}>
             <Layers size={wp(3.5)} color={COLORS.mutedText} />
-            <Text style={styles.metaText}>v{post.version}</Text>
+            <AppText style={styles.metaText}>v{post.version}</AppText>
           </View>
         </View>
 
         {showAction ? (
           <View style={styles.actionRow}>
-            <Text
+            <AppText
               style={[
                 styles.actionText,
                 isRejected && styles.actionTextMuted,
               ]}
             >
               {actionLabel}
-            </Text>
+            </AppText>
             <ChevronRight
               size={wp(4)}
               color={isRejected ? COLORS.mutedText : COLORS.primary}
@@ -68,7 +70,7 @@ const RecentPostCard = ({ post, onPress, showAction = true }) => {
           </View>
         ) : null}
       </View>
-    </TouchableOpacity>
+    </AppTouchable>
   );
 };
 

@@ -1,5 +1,7 @@
 import React from 'react';
-import { Image, Linking, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Linking, View } from 'react-native';
+import AppText from '../../common/AppText/Index';
+import AppTouchable from '../../common/AppTouchable/Index';
 import { Check, ExternalLink, ShieldAlert, X } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
@@ -32,27 +34,27 @@ const PostPreviewCard = ({
       <View style={styles.headerRow}>
         <View style={styles.authorRow}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
+            <AppText style={styles.avatarText}>
               {(authorName || 'A')[0].toUpperCase()}
-            </Text>
+            </AppText>
           </View>
           <View style={styles.authorMeta}>
-            <Text style={styles.authorName}>{authorName}</Text>
-            <Text style={styles.authorHeadline} numberOfLines={1}>
+            <AppText style={styles.authorName}>{authorName}</AppText>
+            <AppText style={styles.authorHeadline} numberOfLines={1}>
               {authorHeadline}
-            </Text>
+            </AppText>
           </View>
         </View>
         <StatusBadge status={post.status} />
       </View>
 
-      <Text style={styles.postText}>{post.postText}</Text>
+      <AppText style={styles.postText}>{post.postText}</AppText>
 
       {post.hashtags && post.hashtags.length > 0 ? (
         <View style={styles.tagsRow}>
           {post.hashtags.map(tag => (
             <View key={tag} style={styles.tagChip}>
-              <Text style={styles.tagText}>{tag}</Text>
+              <AppText style={styles.tagText}>{tag}</AppText>
             </View>
           ))}
         </View>
@@ -65,27 +67,27 @@ const PostPreviewCard = ({
             style={styles.postImage}
             resizeMode="cover"
           />
-          <Text style={styles.aiDisclosure}>
+          <AppText style={styles.aiDisclosure}>
             AI-generated image • Version {post.version}
-          </Text>
+          </AppText>
         </View>
       ) : null}
 
       {post.sources && post.sources.length > 0 ? (
         <View style={styles.sourcesBox}>
-          <Text style={styles.sourcesTitle}>Verified Research Sources</Text>
+          <AppText style={styles.sourcesTitle}>Verified Research Sources</AppText>
           {post.sources.map(src => (
-            <TouchableOpacity
+            <AppTouchable
               key={src.url}
               activeOpacity={0.7}
               onPress={() => handleOpenSource(src.url)}
               style={styles.sourceItem}
             >
-              <Text style={styles.sourceLabel} numberOfLines={1}>
+              <AppText style={styles.sourceLabel} numberOfLines={1}>
                 {src.title}
-              </Text>
+              </AppText>
               <ExternalLink size={wp(3.6)} color={COLORS.primary} />
-            </TouchableOpacity>
+            </AppTouchable>
           ))}
         </View>
       ) : null}
@@ -94,49 +96,49 @@ const PostPreviewCard = ({
         <>
           <View style={styles.safetyNotice}>
             <ShieldAlert size={wp(4)} color={COLORS.primaryDark} />
-            <Text style={styles.safetyText}>
+            <AppText style={styles.safetyText}>
               Review text, image, and tags carefully. Nothing is published until
               you tap Accept.
-            </Text>
+            </AppText>
           </View>
 
           <View style={styles.actionsRow}>
-            <TouchableOpacity
+            <AppTouchable
               activeOpacity={0.85}
               onPress={() => onReject?.(post)}
               style={[styles.actionBtn, styles.rejectBtn]}
               accessibilityRole="button"
             >
               <X size={wp(4.5)} color={COLORS.error} />
-              <Text style={styles.rejectText}>Reject</Text>
-            </TouchableOpacity>
+              <AppText style={styles.rejectText}>Reject</AppText>
+            </AppTouchable>
 
-            <TouchableOpacity
+            <AppTouchable
               activeOpacity={0.85}
               onPress={() => onAccept?.(post)}
               style={[styles.actionBtn, styles.acceptBtn]}
               accessibilityRole="button"
             >
               <Check size={wp(4.5)} color={COLORS.white} />
-              <Text style={styles.acceptText}>Accept & Publish</Text>
-            </TouchableOpacity>
+              <AppText style={styles.acceptText}>Accept & Publish</AppText>
+            </AppTouchable>
           </View>
         </>
       ) : null}
 
       {isPublished ? (
         <View style={[styles.finalBanner, styles.publishedBanner]}>
-          <Text style={styles.publishedText}>
+          <AppText style={styles.publishedText}>
             Approved & published to LinkedIn.
-          </Text>
+          </AppText>
         </View>
       ) : null}
 
       {isRejected ? (
         <View style={[styles.finalBanner, styles.rejectedBanner]}>
-          <Text style={styles.rejectedText}>
+          <AppText style={styles.rejectedText}>
             Rejected. This version will never be published to LinkedIn.
-          </Text>
+          </AppText>
         </View>
       ) : null}
     </View>

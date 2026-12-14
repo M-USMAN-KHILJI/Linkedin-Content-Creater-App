@@ -1,12 +1,14 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../../common/AppText/Index';
+import AppTouchable from '../../common/AppTouchable/Index';
 import { Check } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
 import styles from './Style';
 
 const PromptCheckbox = ({ checked, onToggle, label, hint }) => {
   return (
-    <TouchableOpacity
+    <AppTouchable
       activeOpacity={0.75}
       onPress={onToggle}
       style={styles.container}
@@ -17,10 +19,10 @@ const PromptCheckbox = ({ checked, onToggle, label, hint }) => {
         {checked ? <Check size={wp(3.6)} color={COLORS.white} /> : null}
       </View>
       <View style={styles.textGroup}>
-        <Text style={styles.label}>{label}</Text>
-        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+        <AppText style={styles.label}>{label}</AppText>
+        {hint ? <AppText style={styles.hint}>{hint}</AppText> : null}
       </View>
-    </TouchableOpacity>
+    </AppTouchable>
   );
 };
 

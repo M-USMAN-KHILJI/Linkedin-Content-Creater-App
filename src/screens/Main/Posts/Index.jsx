@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, StatusBar, Text, View } from 'react-native';
+import { FlatList, StatusBar, View } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { Inbox, Search, X } from 'lucide-react-native';
@@ -76,16 +77,16 @@ const PostsScreen = ({ route, navigation }) => {
         <View style={styles.emptyIconCircle}>
           <Inbox size={wp(8)} color={COLORS.primary} />
         </View>
-        <Text style={styles.emptyTitle}>
+        <AppText style={styles.emptyTitle}>
           {hasQuery ? 'No matching posts' : `No ${activeFilterLabel} posts`}
-        </Text>
-        <Text style={styles.emptySubtitle}>
+        </AppText>
+        <AppText style={styles.emptySubtitle}>
           {hasQuery
             ? `Nothing found for "${searchQuery.trim()}". Try a different keyword or clear the search.`
             : activeFilter === 'ALL'
             ? 'Posts you generate from Create will show up here.'
             : `You don't have any posts with the "${activeFilterLabel}" status yet.`}
-        </Text>
+        </AppText>
       </View>
     );
   };
@@ -95,10 +96,10 @@ const PostsScreen = ({ route, navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
 
       <View style={styles.header}>
-        <Text style={styles.title}>My Posts</Text>
-        <Text style={styles.subtitle}>
+        <AppText style={styles.title}>My Posts</AppText>
+        <AppText style={styles.subtitle}>
           Track drafts, pending approvals, accepted, and rejected posts.
-        </Text>
+        </AppText>
       </View>
 
       <View style={styles.searchWrapper}>

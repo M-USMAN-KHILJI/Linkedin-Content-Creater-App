@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../../common/AppText/Index';
+import AppTouchable from '../../common/AppTouchable/Index';
 import styles from './Style';
 
 const StatsCard = ({
@@ -11,7 +13,7 @@ const StatsCard = ({
   style,
 }) => {
   return (
-    <TouchableOpacity
+    <AppTouchable
       activeOpacity={0.82}
       onPress={onPress}
       style={[styles.card, style]}
@@ -20,11 +22,11 @@ const StatsCard = ({
       <View style={[styles.iconBox, accentBg ? { backgroundColor: accentBg } : null]}>
         {icon}
       </View>
-      <Text style={styles.count}>{count}</Text>
-      <Text style={styles.label} numberOfLines={1}>
+      <AppText style={styles.count}>{count}</AppText>
+      <AppText style={styles.label} numberOfLines={1}>
         {label}
-      </Text>
-    </TouchableOpacity>
+      </AppText>
+    </AppTouchable>
   );
 };
 

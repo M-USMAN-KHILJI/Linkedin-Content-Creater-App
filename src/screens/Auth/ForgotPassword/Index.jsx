@@ -1,5 +1,7 @@
 import React, { useRef } from 'react';
-import { View, TouchableOpacity, Text, Keyboard } from 'react-native';
+import { View, Keyboard } from 'react-native';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
+import AppText from '../../../components/common/AppText/Index';
 import { useDispatch } from 'react-redux';
 import { Lock, Mail } from 'lucide-react-native';
 
@@ -74,13 +76,13 @@ const ForgotPasswordScreen = ({ navigation }) => {
           style={styles.sendButton}
         />
 
-        <TouchableOpacity
+        <AppTouchable
           activeOpacity={0.7}
           onPress={handleBackToLogin}
           style={styles.backToLoginBtn}
         >
-          <Text style={styles.backToLoginText}>Back to Login</Text>
-        </TouchableOpacity>
+          <AppText style={styles.backToLoginText}>Back to Login</AppText>
+        </AppTouchable>
       </View>
     </AuthScreenContainer>
   );

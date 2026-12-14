@@ -1,5 +1,6 @@
 import React from 'react';
-import { StatusBar, Text, View } from 'react-native';
+import { StatusBar, View } from 'react-native';
+import AppText from '../AppText/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../../CustomButton/Index';
 import { COLORS } from '../../../constants/Display';
@@ -17,8 +18,8 @@ const TabPlaceholder = ({
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
       <View style={styles.container}>
         <View style={styles.iconCircle}>{icon}</View>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <AppText style={styles.title}>{title}</AppText>
+        <AppText style={styles.subtitle}>{subtitle}</AppText>
         {actionTitle && onActionPress ? (
           <CustomButton
             title={actionTitle}

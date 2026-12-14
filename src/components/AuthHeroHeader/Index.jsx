@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../common/AppText/Index';
+import AppTouchable from '../common/AppTouchable/Index';
 import { ArrowLeft } from 'lucide-react-native';
 import { COLORS, wp } from '../../constants/Display';
 import styles from './Style';
@@ -18,7 +20,7 @@ const AuthHeroHeader = ({
   return (
     <>
       {onBackPress ? (
-        <TouchableOpacity
+        <AppTouchable
           activeOpacity={0.7}
           onPress={onBackPress}
           style={styles.backButton}
@@ -26,13 +28,13 @@ const AuthHeroHeader = ({
           accessibilityLabel={backAccessibilityLabel}
         >
           <ArrowLeft size={wp(6)} color={COLORS.textPrimary} />
-        </TouchableOpacity>
+        </AppTouchable>
       ) : null}
 
       <View style={styles.heroContainer}>
         {icon ? <View style={styles.iconCircle}>{icon}</View> : null}
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <AppText style={styles.title}>{title}</AppText>
+        {subtitle ? <AppText style={styles.subtitle}>{subtitle}</AppText> : null}
       </View>
     </>
   );

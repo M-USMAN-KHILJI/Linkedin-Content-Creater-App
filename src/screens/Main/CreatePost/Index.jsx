@@ -5,11 +5,11 @@ import {
   Platform,
   ScrollView,
   StatusBar,
-  Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { BookmarkCheck, Pencil, Sparkles } from 'lucide-react-native';
@@ -216,23 +216,23 @@ const CreatePostScreen = () => {
           <View style={styles.header}>
             <View style={styles.badge}>
               <Sparkles size={wp(3.8)} color={COLORS.primary} />
-              <Text style={styles.badgeText}>AI CONTENT CREATOR</Text>
+              <AppText style={styles.badgeText}>AI CONTENT CREATOR</AppText>
             </View>
-            <Text style={styles.title}>Create LinkedIn Post</Text>
-            <Text style={styles.subtitle}>
+            <AppText style={styles.title}>Create LinkedIn Post</AppText>
+            <AppText style={styles.subtitle}>
               Describe your topic or field. AI will research sources, draft your
               post with hashtags, and generate a matching image.
-            </Text>
+            </AppText>
           </View>
 
           {showForm ? (
             <View style={styles.formCard}>
               <View style={styles.labelRow}>
-                <Text style={styles.label}>Topic / Prompt</Text>
+                <AppText style={styles.label}>Topic / Prompt</AppText>
                 {savePromptEnabled && savedPrompt ? (
                   <View style={styles.savedPill}>
                     <BookmarkCheck size={wp(3.4)} color={COLORS.primaryDark} />
-                    <Text style={styles.savedPillText}>Saved Prompt</Text>
+                    <AppText style={styles.savedPillText}>Saved Prompt</AppText>
                   </View>
                 ) : null}
               </View>
@@ -258,7 +258,7 @@ const CreatePostScreen = () => {
                   ]}
                 />
                 {isPromptLocked ? (
-                  <TouchableOpacity
+                  <AppTouchable
                     activeOpacity={0.75}
                     onPress={handleEditSavedPrompt}
                     style={styles.editIconBtn}
@@ -266,11 +266,11 @@ const CreatePostScreen = () => {
                     accessibilityLabel="Edit saved prompt"
                   >
                     <Pencil size={wp(4)} color={COLORS.primary} />
-                  </TouchableOpacity>
+                  </AppTouchable>
                 ) : null}
               </View>
               {promptError ? (
-                <Text style={styles.errorText}>{promptError}</Text>
+                <AppText style={styles.errorText}>{promptError}</AppText>
               ) : null}
 
               <PromptCheckbox
@@ -300,7 +300,7 @@ const CreatePostScreen = () => {
           {!showForm && !isGenerating && generatedPost ? (
             <View style={styles.previewSection}>
               <View style={styles.previewHeader}>
-                <Text style={styles.previewTitle}>Generated Post Preview</Text>
+                <AppText style={styles.previewTitle}>Generated Post Preview</AppText>
               </View>
 
               <PostPreviewCard

@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../common/AppText/Index';
 import styles from './Style';
 
 const AuthDivider = ({ label = 'OR', style }) => {
   return (
     <View style={[styles.container, style]}>
       <View style={styles.line} />
-      <Text style={styles.text}>{label}</Text>
+      <AppText style={styles.text}>{label}</AppText>
       <View style={styles.line} />
     </View>
   );

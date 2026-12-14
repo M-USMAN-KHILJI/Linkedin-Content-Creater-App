@@ -1,5 +1,7 @@
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import AppText from '../../common/AppText/Index';
+import AppTouchable from '../../common/AppTouchable/Index';
 import { ChevronRight } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
 import StatusBadge from '../../common/StatusBadge/Index';
@@ -11,7 +13,7 @@ const GenerationStatusBanner = ({ job, onPress }) => {
   }
 
   return (
-    <TouchableOpacity
+    <AppTouchable
       activeOpacity={0.85}
       onPress={onPress}
       style={styles.banner}
@@ -24,16 +26,16 @@ const GenerationStatusBanner = ({ job, onPress }) => {
         <View style={styles.textGroup}>
           <View style={styles.headerRow}>
             <StatusBadge status={job.status} />
-            <Text style={styles.jobIdText}>{job.stageLabel}</Text>
+            <AppText style={styles.jobIdText}>{job.stageLabel}</AppText>
           </View>
-          <Text style={styles.topicText} numberOfLines={1}>
+          <AppText style={styles.topicText} numberOfLines={1}>
             {job.topic}
-          </Text>
+          </AppText>
         </View>
       </View>
 
       <ChevronRight size={wp(4.8)} color={COLORS.primary} />
-    </TouchableOpacity>
+    </AppTouchable>
   );
 };
 

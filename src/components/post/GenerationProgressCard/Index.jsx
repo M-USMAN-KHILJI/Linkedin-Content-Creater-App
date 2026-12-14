@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import AppText from '../../common/AppText/Index';
 import { CheckCircle2 } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
 import styles from './Style';
@@ -15,7 +16,7 @@ const GenerationProgressCard = ({ currentStageIndex = 0 }) => {
     <View style={styles.card}>
       <View style={styles.headerRow}>
         <ActivityIndicator size="small" color={COLORS.primary} />
-        <Text style={styles.title}>AI is creating your post...</Text>
+        <AppText style={styles.title}>AI is creating your post...</AppText>
       </View>
 
       {STAGES.map((stage, index) => {
@@ -34,7 +35,7 @@ const GenerationProgressCard = ({ currentStageIndex = 0 }) => {
                 ]}
               />
             )}
-            <Text
+            <AppText
               style={[
                 styles.stageText,
                 isDone && styles.stageDone,
@@ -42,7 +43,7 @@ const GenerationProgressCard = ({ currentStageIndex = 0 }) => {
               ]}
             >
               {stage.label}
-            </Text>
+            </AppText>
           </View>
         );
       })}

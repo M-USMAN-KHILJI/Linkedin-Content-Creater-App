@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, Keyboard } from 'react-native';
+import { View, Image, Keyboard } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
 
 import AuthScreenContainer from '../../../components/AuthScreenContainer/Index';
@@ -69,8 +71,8 @@ const SignUpScreen = ({ navigation }) => {
     <AuthScreenContainer contentContainerStyle={styles.scrollContent}>
       <View style={styles.headerContainer}>
         <Image source={logoImage} style={styles.logo} resizeMode="contain" />
-        <Text style={styles.title}>Create Your Account</Text>
-        <Text style={styles.subtitle}>Get started with your details</Text>
+        <AppText style={styles.title}>Create Your Account</AppText>
+        <AppText style={styles.subtitle}>Get started with your details</AppText>
       </View>
 
       <CustomButton
@@ -78,7 +80,7 @@ const SignUpScreen = ({ navigation }) => {
         onPress={handleLinkedInSignUp}
         leftIcon={
           <View style={styles.linkedinBadge}>
-            <Text style={styles.linkedinBadgeText}>in</Text>
+            <AppText style={styles.linkedinBadgeText}>in</AppText>
           </View>
         }
       />
@@ -180,7 +182,7 @@ const SignUpScreen = ({ navigation }) => {
 
       {statusMessage ? (
         <View style={styles.statusBanner}>
-          <Text style={styles.statusBannerText}>{statusMessage}</Text>
+          <AppText style={styles.statusBannerText}>{statusMessage}</AppText>
         </View>
       ) : null}
 
@@ -191,10 +193,10 @@ const SignUpScreen = ({ navigation }) => {
       />
 
       <View style={styles.footerContainer}>
-        <Text style={styles.footerText}>Already have an account? </Text>
-        <TouchableOpacity activeOpacity={0.7} onPress={handleSignIn}>
-          <Text style={styles.signInText}>Sign In</Text>
-        </TouchableOpacity>
+        <AppText style={styles.footerText}>Already have an account? </AppText>
+        <AppTouchable activeOpacity={0.7} onPress={handleSignIn}>
+          <AppText style={styles.signInText}>Sign In</AppText>
+        </AppTouchable>
       </View>
     </AuthScreenContainer>
   );

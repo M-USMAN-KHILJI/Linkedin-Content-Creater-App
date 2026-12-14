@@ -9,6 +9,9 @@ import ForgotPasswordScreen from '../screens/Auth/ForgotPassword/Index';
 import OtpVerificationScreen from '../screens/Auth/OtpVerification/Index';
 import ResetPasswordScreen from '../screens/Auth/ResetPassword/Index';
 import PostDetailScreen from '../screens/Main/PostDetail/Index';
+import NotificationHistoryScreen from '../screens/Main/NotificationHistory/Index';
+import ProfileDetailScreen from '../screens/Main/ProfileDetail/Index';
+import ChangePasswordScreen from '../screens/Main/ChangePassword/Index';
 import ButtenNavigation from './ButtenNavigation';
 
 const Stack = createNativeStackNavigator();
@@ -30,7 +33,13 @@ const StackNavigation = () => {
         />
         <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
         <Stack.Screen name="MainTabs" component={ButtenNavigation} />
+        <Stack.Screen name="ProfileDetail" component={ProfileDetailScreen} />
+        <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
         <Stack.Screen name="PostDetail" component={PostDetailScreen} />
+        <Stack.Screen
+          name="NotificationHistory"
+          component={NotificationHistoryScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

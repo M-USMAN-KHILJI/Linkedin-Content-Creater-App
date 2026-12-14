@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../common/AppText/Index';
 import { OtpInput } from 'react-native-otp-entry';
 import { COLORS } from '../../constants/Display';
 import styles from './Style';
@@ -49,7 +50,7 @@ const OtpCodeField = forwardRef(
             focusStickStyle: styles.focusStick,
           }}
         />
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? <AppText style={styles.errorText}>{error}</AppText> : null}
       </View>
     );
   },

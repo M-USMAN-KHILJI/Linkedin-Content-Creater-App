@@ -13,6 +13,9 @@ export const POST_STATUS = {
 export const MOCK_LINKEDIN_CONNECTION = {
   connected: true,
   memberName: 'Alex Morgan',
+  email: 'alex.morgan@example.com',
+  // Filled by the backend from LinkedIn's profile picture once OAuth exists.
+  avatarUrl: null,
   headline: 'Senior Product & AI Strategist',
 };
 

@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../../common/AppText/Index';
+import AppTouchable from '../../common/AppTouchable/Index';
 import Modal from 'react-native-modal';
 import { Link2, ShieldAlert } from 'lucide-react-native';
 
@@ -30,17 +32,17 @@ const ConnectLinkedInModal = ({
           <Link2 size={wp(7)} color={COLORS.primary} />
         </View>
 
-        <Text style={styles.title}>Connect Your LinkedIn Account</Text>
-        <Text style={styles.message}>
+        <AppText style={styles.title}>Connect Your LinkedIn Account</AppText>
+        <AppText style={styles.message}>
           You need to connect LinkedIn before AI can generate and publish
           posts on your behalf. This only takes a moment.
-        </Text>
+        </AppText>
 
         <View style={styles.noticeRow}>
           <ShieldAlert size={wp(4)} color={COLORS.primaryDark} />
-          <Text style={styles.noticeText}>
+          <AppText style={styles.noticeText}>
             Nothing is posted without your review and approval.
-          </Text>
+          </AppText>
         </View>
 
         <CustomButton
@@ -51,21 +53,21 @@ const ConnectLinkedInModal = ({
           leftIcon={
             connecting ? null : (
               <View style={styles.badgeMini}>
-                <Text style={styles.badgeMiniText}>in</Text>
+                <AppText style={styles.badgeMiniText}>in</AppText>
               </View>
             )
           }
         />
 
-        <TouchableOpacity
+        <AppTouchable
           activeOpacity={0.7}
           onPress={onClose}
           disabled={connecting}
           style={styles.cancelButton}
           accessibilityRole="button"
         >
-          <Text style={styles.cancelText}>Not Now</Text>
-        </TouchableOpacity>
+          <AppText style={styles.cancelText}>Not Now</AppText>
+        </AppTouchable>
       </View>
     </Modal>
   );

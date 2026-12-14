@@ -1,22 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Alert,
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   CheckCircle2,
   Clock,
   FileEdit,
+  Link2,
   XCircle,
 } from 'lucide-react-native';
 
+import AppModal from '../../../components/common/AppModal/Index';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader/Index';
 import GenerationStatusBanner from '../../../components/dashboard/GenerationStatusBanner/Index';
 import HeroCreateCard from '../../../components/dashboard/HeroCreateCard/Index';
@@ -24,19 +20,34 @@ import LinkedInStatusCard from '../../../components/dashboard/LinkedInStatusCard
 import RecentPostCard from '../../../components/dashboard/RecentPostCard/Index';
 import StatsCard from '../../../components/dashboard/StatsCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
-import {
-  MOCK_ACTIVE_JOB,
-  POST_STATUS,
-} from '../../../services/content/mockDashboardData';
+import { POST_STATUS } from '../../../services/content/mockDashboardData';
 import { toggleLinkedInConnection } from '../../../store/slices/linkedinSlice';
 import styles from './Style';
+
+const GENERATING_STAGE_LABEL = {
+  [POST_STATUS.RESEARCHING]: 'Researching verified web sources...',
+  [POST_STATUS.GENERATING]: 'Drafting your post and image...',
+};
 
 const DashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const [refreshing, setRefreshing] = useState(false);
   const linkedInAccount = useSelector(state => state.linkedin);
+  const user = useSelector(state => state.user);
   const posts = useSelector(state => state.content.posts);
-  const [activeJob] = useState(MOCK_ACTIVE_JOB);
+  const notifications = useSelector(state => state.notifications.items);
+  const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
+
+  const activeGeneratingPost = useMemo(
+    () =>
+      posts.find(
+        post =>
+          post.status === POST_STATUS.RESEARCHING ||
+          post.status === POST_STATUS.GENERATING,
+      ),
+    [posts],
+  );
+  const latestPost = posts[0];
 
   const counts = useMemo(() => {
     return posts.reduce(
@@ -76,37 +87,28 @@ const DashboardScreen = ({ navigation }) => {
   };
 
   const handleLinkedInCardPress = () => {
-    Alert.alert(
-      linkedInAccount.connected
-        ? 'LinkedIn Account Connected'
-        : 'Connect LinkedIn',
-      linkedInAccount.connected
-        ? `Connected as ${linkedInAccount.memberName}. Dedicated LinkedIn OAuth management will be on the LinkedIn Account screen.`
-        : 'Connect your LinkedIn profile via backend OAuth before publishing approved posts.',
-      [
-        {
-          text: linkedInAccount.connected
-            ? 'Simulate Disconnect'
-            : 'Simulate Connect',
-          onPress: () => dispatch(toggleLinkedInConnection()),
-        },
-        { text: 'Close', style: 'cancel' },
-      ],
-    );
+    setIsLinkedInModalVisible(true);
   };
 
-  const handleNotificationsPress = () => {
-    Alert.alert(
-      'Notifications',
-      '1 post is waiting for your approval and 1 topic is currently researching.',
-    );
+  const handleCloseLinkedInModal = () => {
+    setIsLinkedInModalVisible(false);
+  };
+
+  const handleToggleLinkedInConnection = () => {
+    dispatch(toggleLinkedInConnection());
+    setIsLinkedInModalVisible(false);
+  };
+
+  const handleSeeAllNotifications = () => {
+    navigation?.navigate?.('NotificationHistory');
+  };
+
+  const handleLogout = () => {
+    navigation?.getParent?.()?.replace?.('Login');
   };
 
   const handleActiveJobPress = () => {
-    Alert.alert(
-      'Generation In Progress',
-      `${activeJob.topic}\n\nStage: ${activeJob.stageLabel}`,
-    );
+    navigation?.navigate?.('Create');
   };
 
   const handlePostPress = post => {
@@ -131,10 +133,13 @@ const DashboardScreen = ({ navigation }) => {
         }
       >
         <DashboardHeader
-          userName={linkedInAccount.memberName || 'Creator'}
-          unreadCount={2}
-          onNotificationsPress={handleNotificationsPress}
+          userName={user.name}
+          avatarUri={user.avatarUri}
+          unreadCount={notifications.length}
+          notifications={notifications.slice(0, 4)}
+          onSeeAllNotifications={handleSeeAllNotifications}
           onProfilePress={handleOpenProfile}
+          onLogoutPress={handleLogout}
         />
 
         <LinkedInStatusCard
@@ -146,18 +151,29 @@ const DashboardScreen = ({ navigation }) => {
 
         <HeroCreateCard onCreatePress={handleCreatePost} />
 
-        {activeJob ? (
+        {activeGeneratingPost ? (
           <View style={styles.sectionBlock}>
-            <Text style={styles.sectionTitle}>Active Generation</Text>
+            <AppText style={styles.sectionTitle}>Active Generation</AppText>
             <GenerationStatusBanner
-              job={activeJob}
+              job={{
+                status: activeGeneratingPost.status,
+                topic: activeGeneratingPost.topic,
+                stageLabel:
+                  GENERATING_STAGE_LABEL[activeGeneratingPost.status] ||
+                  'Working on your post...',
+              }}
               onPress={handleActiveJobPress}
             />
+          </View>
+        ) : latestPost ? (
+          <View style={styles.sectionBlock}>
+            <AppText style={styles.sectionTitle}>Latest Post</AppText>
+            <RecentPostCard post={latestPost} onPress={handlePostPress} />
           </View>
         ) : null}
 
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionTitle}>Content Overview</Text>
+          <AppText style={styles.sectionTitle}>Content Overview</AppText>
           <View style={styles.statsRow}>
             <StatsCard
               icon={<Clock size={wp(5)} color={COLORS.warning} />}
@@ -195,22 +211,22 @@ const DashboardScreen = ({ navigation }) => {
 
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Recent Posts</Text>
-            <TouchableOpacity
+            <AppText style={styles.sectionTitle}>Recent Posts</AppText>
+            <AppTouchable
               activeOpacity={0.7}
               onPress={() => handleOpenPosts()}
             >
-              <Text style={styles.seeAllText}>See All</Text>
-            </TouchableOpacity>
+              <AppText style={styles.seeAllText}>See All</AppText>
+            </AppTouchable>
           </View>
 
           {posts.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No posts yet</Text>
-              <Text style={styles.emptySubtitle}>
+              <AppText style={styles.emptyTitle}>No posts yet</AppText>
+              <AppText style={styles.emptySubtitle}>
                 Tap Create Post above to generate your first researched LinkedIn
                 post.
-              </Text>
+              </AppText>
             </View>
           ) : (
             posts.map(post => (
@@ -223,6 +239,36 @@ const DashboardScreen = ({ navigation }) => {
           )}
         </View>
       </ScrollView>
+
+      <AppModal
+        visible={isLinkedInModalVisible}
+        onClose={handleCloseLinkedInModal}
+        variant="center"
+        icon={<Link2 size={wp(7)} color={COLORS.primary} />}
+        title={
+          linkedInAccount.connected
+            ? 'LinkedIn Account Connected'
+            : 'Connect LinkedIn'
+        }
+        message={
+          linkedInAccount.connected
+            ? `Connected as ${linkedInAccount.memberName}. Dedicated LinkedIn OAuth management will be on the LinkedIn Account screen.`
+            : 'Connect your LinkedIn profile via backend OAuth before publishing approved posts.'
+        }
+        actions={[
+          {
+            label: linkedInAccount.connected
+              ? 'Simulate Disconnect'
+              : 'Simulate Connect',
+            onPress: handleToggleLinkedInConnection,
+          },
+          {
+            label: 'Close',
+            style: 'cancel',
+            onPress: handleCloseLinkedInModal,
+          },
+        ]}
+      />
     </SafeAreaView>
   );
 };

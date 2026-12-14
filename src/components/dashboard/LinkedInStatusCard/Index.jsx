@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AppText from '../../common/AppText/Index';
+import AppTouchable from '../../common/AppTouchable/Index';
 import { CheckCircle2, AlertCircle, ChevronRight } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
 import styles from './Style';
@@ -11,7 +13,7 @@ const LinkedInStatusCard = ({
   onPress,
 }) => {
   return (
-    <TouchableOpacity
+    <AppTouchable
       activeOpacity={0.85}
       onPress={onPress}
       style={[styles.card, !connected && styles.cardDisconnected]}
@@ -19,7 +21,7 @@ const LinkedInStatusCard = ({
     >
       <View style={styles.leftRow}>
         <View style={styles.linkedinBadge}>
-          <Text style={styles.linkedinBadgeText}>in</Text>
+          <AppText style={styles.linkedinBadgeText}>in</AppText>
         </View>
 
         <View style={styles.textGroup}>
@@ -29,31 +31,31 @@ const LinkedInStatusCard = ({
             ) : (
               <AlertCircle size={wp(4)} color={COLORS.warning} />
             )}
-            <Text
+            <AppText
               style={[
                 styles.statusTitle,
                 connected ? styles.statusConnected : styles.statusDisconnected,
               ]}
             >
               {connected ? 'LinkedIn Connected' : 'LinkedIn Not Connected'}
-            </Text>
+            </AppText>
           </View>
 
-          <Text style={styles.subtitle} numberOfLines={1}>
+          <AppText style={styles.subtitle} numberOfLines={1}>
             {connected
               ? `${memberName}${headline ? ` • ${headline}` : ''}`
               : 'Connect your LinkedIn profile to enable approved publishing'}
-          </Text>
+          </AppText>
         </View>
       </View>
 
       <View style={styles.actionPill}>
-        <Text style={styles.actionText}>
+        <AppText style={styles.actionText}>
           {connected ? 'Manage' : 'Connect'}
-        </Text>
+        </AppText>
         <ChevronRight size={wp(4)} color={COLORS.primary} />
       </View>
-    </TouchableOpacity>
+    </AppTouchable>
   );
 };
 

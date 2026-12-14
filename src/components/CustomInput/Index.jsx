@@ -1,5 +1,7 @@
 import React, { forwardRef } from 'react';
-import { View, TextInput, TouchableOpacity, Text } from 'react-native';
+import { View, TextInput } from 'react-native';
+import AppTouchable from '../common/AppTouchable/Index';
+import AppText from '../common/AppText/Index';
 import { COLORS } from '../../constants/Display';
 import styles from './Style';
 
@@ -40,7 +42,7 @@ const CustomInput = forwardRef(
             {...rest}
           />
           {rightIcon ? (
-            <TouchableOpacity
+            <AppTouchable
               onPress={onRightIconPress}
               activeOpacity={0.7}
               style={styles.rightIcon}
@@ -48,10 +50,10 @@ const CustomInput = forwardRef(
               accessibilityRole="button"
             >
               {rightIcon}
-            </TouchableOpacity>
+            </AppTouchable>
           ) : null}
         </View>
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? <AppText style={styles.errorText}>{error}</AppText> : null}
       </View>
     );
   },

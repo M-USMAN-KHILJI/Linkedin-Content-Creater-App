@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StatusBar, Text, View } from 'react-native';
+import { Alert, ScrollView, StatusBar, View } from 'react-native';
+import AppText from '../../../components/common/AppText/Index';
+import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { Avatar } from '@kolking/react-native-avatar';
 import {
   Bell,
+  ChevronRight,
   FileText,
   HelpCircle,
   Info,
+  KeyRound,
+  Link2,
   LogOut,
   Mail,
   ShieldCheck,
@@ -16,21 +20,19 @@ import {
   Trash2,
 } from 'lucide-react-native';
 
+import AppModal from '../../../components/common/AppModal/Index';
 import CustomButton from '../../../components/CustomButton/Index';
 import LinkedInStatusCard from '../../../components/dashboard/LinkedInStatusCard/Index';
+import UserAvatar from '../../../components/common/UserAvatar/Index';
 import SettingsRow from '../../../components/common/SettingsRow/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { version as appVersion } from '../../../../package.json';
 import { toggleLinkedInConnection } from '../../../store/slices/linkedinSlice';
 import styles from './Style';
 
-const MOCK_USER = {
-  name: 'Alex Morgan',
-  email: 'alex.morgan@example.com',
-};
-
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const user = useSelector(state => state.user);
   const linkedInAccount = useSelector(state => state.linkedin);
 
   const [pushEnabled, setPushEnabled] = useState(true);
@@ -38,29 +40,24 @@ const ProfileScreen = ({ navigation }) => {
   const [notifyApproval, setNotifyApproval] = useState(true);
   const [notifyPublished, setNotifyPublished] = useState(true);
   const [notifyRejectedFailed, setNotifyRejectedFailed] = useState(true);
+  const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
+  const [isSignOutModalVisible, setIsSignOutModalVisible] = useState(false);
 
   const showComingSoon = (title, message) => {
     Alert.alert(title, message || 'This will be available in a future update.');
   };
 
   const handleLinkedInPress = () => {
-    Alert.alert(
-      linkedInAccount.connected
-        ? 'LinkedIn Account Connected'
-        : 'Connect LinkedIn',
-      linkedInAccount.connected
-        ? `Connected as ${linkedInAccount.memberName}. Full OAuth management will live on a dedicated LinkedIn Account screen.`
-        : 'Connect your LinkedIn profile via backend OAuth before publishing approved posts.',
-      [
-        {
-          text: linkedInAccount.connected
-            ? 'Simulate Disconnect'
-            : 'Simulate Connect',
-          onPress: () => dispatch(toggleLinkedInConnection()),
-        },
-        { text: 'Close', style: 'cancel' },
-      ],
-    );
+    setIsLinkedInModalVisible(true);
+  };
+
+  const handleCloseLinkedInModal = () => {
+    setIsLinkedInModalVisible(false);
+  };
+
+  const handleToggleLinkedInConnection = () => {
+    dispatch(toggleLinkedInConnection());
+    setIsLinkedInModalVisible(false);
   };
 
   const handlePushToggle = value => {
@@ -79,14 +76,16 @@ const ProfileScreen = ({ navigation }) => {
   };
 
   const handleSignOut = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out',
-        style: 'destructive',
-        onPress: () => navigation?.getParent?.()?.replace?.('Login'),
-      },
-    ]);
+    setIsSignOutModalVisible(true);
+  };
+
+  const handleCloseSignOutModal = () => {
+    setIsSignOutModalVisible(false);
+  };
+
+  const handleConfirmSignOut = () => {
+    setIsSignOutModalVisible(false);
+    navigation?.getParent?.()?.replace?.('Login');
   };
 
   return (
@@ -98,22 +97,24 @@ const ProfileScreen = ({ navigation }) => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.screenTitle}>Profile & Settings</Text>
+        <AppText style={styles.screenTitle}>Profile & Settings</AppText>
 
-        <View style={styles.profileCard}>
-          <Avatar
-            size={wp(16)}
-            name={MOCK_USER.name}
-            color={COLORS.primary}
-            colorize
-          />
+        <AppTouchable
+          activeOpacity={0.8}
+          style={styles.profileCard}
+          onPress={() => navigation?.navigate?.('ProfileDetail')}
+          accessibilityRole="button"
+          accessibilityLabel="Open profile details"
+        >
+          <UserAvatar name={user.name} uri={user.avatarUri} size={wp(16)} />
           <View style={styles.profileTextGroup}>
-            <Text style={styles.profileName}>{MOCK_USER.name}</Text>
-            <Text style={styles.profileEmail}>{MOCK_USER.email}</Text>
+            <AppText style={styles.profileName}>{user.name}</AppText>
+            <AppText style={styles.profileEmail}>{user.email}</AppText>
           </View>
-        </View>
+          <ChevronRight size={wp(5)} color={COLORS.mutedText} />
+        </AppTouchable>
 
-        <Text style={styles.sectionLabel}>LinkedIn Account</Text>
+        <AppText style={styles.sectionLabel}>LinkedIn Account</AppText>
         <LinkedInStatusCard
           connected={linkedInAccount.connected}
           memberName={linkedInAccount.memberName}
@@ -121,18 +122,24 @@ const ProfileScreen = ({ navigation }) => {
           onPress={handleLinkedInPress}
         />
 
-        <Text style={styles.sectionLabel}>Notification Preferences</Text>
+        <AppText style={styles.sectionLabel}>Security</AppText>
+        <View style={styles.sectionCard}>
+          <SettingsRow
+            icon={<KeyRound size={wp(4.6)} color={COLORS.primaryDark} />}
+            label="Change Password"
+            subtitle="Update the password you sign in with"
+            onPress={() => navigation?.navigate?.('ChangePassword')}
+            isLast
+          />
+        </View>
+
+        <AppText style={styles.sectionLabel}>Notification Preferences</AppText>
         <View style={styles.sectionCard}>
           <SettingsRow
             icon={<Bell size={wp(4.6)} color={COLORS.primaryDark} />}
             label="Notification History"
             subtitle="See past generation, approval, and publishing alerts"
-            onPress={() =>
-              showComingSoon(
-                'Notification History',
-                'A dedicated Notifications screen listing every alert is coming next.',
-              )
-            }
+            onPress={() => navigation?.navigate?.('NotificationHistory')}
           />
           <SettingsRow
             icon={<Bell size={wp(4.6)} color={COLORS.primaryDark} />}
@@ -172,7 +179,7 @@ const ProfileScreen = ({ navigation }) => {
           />
         </View>
 
-        <Text style={styles.sectionLabel}>Content Preferences</Text>
+        <AppText style={styles.sectionLabel}>Content Preferences</AppText>
         <View style={styles.sectionCard}>
           <SettingsRow
             icon={<SlidersHorizontal size={wp(4.6)} color={COLORS.primaryDark} />}
@@ -199,7 +206,7 @@ const ProfileScreen = ({ navigation }) => {
           />
         </View>
 
-        <Text style={styles.sectionLabel}>Privacy & Data</Text>
+        <AppText style={styles.sectionLabel}>Privacy & Data</AppText>
         <View style={styles.sectionCard}>
           <SettingsRow
             icon={<Trash2 size={wp(4.6)} color={COLORS.primaryDark} />}
@@ -220,13 +227,13 @@ const ProfileScreen = ({ navigation }) => {
           />
         </View>
         <View style={styles.disclosureNotice}>
-          <Text style={styles.disclosureText}>
+          <AppText style={styles.disclosureText}>
             Post text and images in this app are AI-generated. Review every
             draft carefully before approving it for publishing.
-          </Text>
+          </AppText>
         </View>
 
-        <Text style={styles.sectionLabel}>Help & Support</Text>
+        <AppText style={styles.sectionLabel}>Help & Support</AppText>
         <View style={styles.sectionCard}>
           <SettingsRow
             icon={<HelpCircle size={wp(4.6)} color={COLORS.primaryDark} />}
@@ -251,7 +258,7 @@ const ProfileScreen = ({ navigation }) => {
           />
         </View>
 
-        <Text style={styles.sectionLabel}>About</Text>
+        <AppText style={styles.sectionLabel}>About</AppText>
         <View style={styles.sectionCard}>
           <SettingsRow
             icon={<Info size={wp(4.6)} color={COLORS.primaryDark} />}
@@ -280,6 +287,57 @@ const ProfileScreen = ({ navigation }) => {
           textStyle={styles.signOutText}
         />
       </ScrollView>
+
+      <AppModal
+        visible={isLinkedInModalVisible}
+        onClose={handleCloseLinkedInModal}
+        variant="center"
+        icon={<Link2 size={wp(7)} color={COLORS.primary} />}
+        title={
+          linkedInAccount.connected
+            ? 'LinkedIn Account Connected'
+            : 'Connect LinkedIn'
+        }
+        message={
+          linkedInAccount.connected
+            ? `Connected as ${linkedInAccount.memberName}. Full OAuth management will live on a dedicated LinkedIn Account screen.`
+            : 'Connect your LinkedIn profile via backend OAuth before publishing approved posts.'
+        }
+        actions={[
+          {
+            label: linkedInAccount.connected
+              ? 'Simulate Disconnect'
+              : 'Simulate Connect',
+            onPress: handleToggleLinkedInConnection,
+          },
+          {
+            label: 'Close',
+            style: 'cancel',
+            onPress: handleCloseLinkedInModal,
+          },
+        ]}
+      />
+
+      <AppModal
+        visible={isSignOutModalVisible}
+        onClose={handleCloseSignOutModal}
+        iconBg={COLORS.errorLight}
+        icon={<LogOut size={wp(7)} color={COLORS.error} />}
+        title="Sign Out"
+        message="Are you sure you want to sign out?"
+        actions={[
+          {
+            label: 'Sign Out',
+            style: 'destructive',
+            onPress: handleConfirmSignOut,
+          },
+          {
+            label: 'Cancel',
+            style: 'cancel',
+            onPress: handleCloseSignOutModal,
+          },
+        ]}
+      />
     </SafeAreaView>
   );
 };
