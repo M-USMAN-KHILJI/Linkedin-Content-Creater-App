@@ -67,6 +67,20 @@ const styles = StyleSheet.create({
     color: COLORS.primaryDark,
     textAlign: 'center',
   },
+  errorBanner: {
+    width: '100%',
+    backgroundColor: COLORS.errorLight,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: hp(1.2),
+    marginTop: hp(0.8),
+  },
+  errorBannerText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONT_FAMILY.medium,
+    color: COLORS.error,
+    textAlign: 'center',
+  },
   createAccountButton: {
     marginTop: hp(1.2),
     marginBottom: hp(2.4),

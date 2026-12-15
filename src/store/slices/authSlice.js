@@ -3,8 +3,9 @@ import { createSlice } from '@reduxjs/toolkit';
 const initialState = {
   resetEmail: '',
   otpVerified: false,
-  // Mock OTP code used for frontend-first verification before backend integration
-  mockOtpCode: '123456',
+  // Short-lived token returned by POST /auth/verify-otp; required by
+  // POST /auth/reset-password to prove the OTP step was completed.
+  resetToken: '',
 };
 
 const authSlice = createSlice({
@@ -14,13 +15,16 @@ const authSlice = createSlice({
     setResetEmail(state, action) {
       state.resetEmail = (action.payload || '').trim();
       state.otpVerified = false;
+      state.resetToken = '';
     },
     setOtpVerified(state, action) {
-      state.otpVerified = Boolean(action.payload);
+      state.otpVerified = Boolean(action.payload.verified);
+      state.resetToken = action.payload.resetToken || '';
     },
     clearPasswordResetState(state) {
       state.resetEmail = '';
       state.otpVerified = false;
+      state.resetToken = '';
     },
   },
 });

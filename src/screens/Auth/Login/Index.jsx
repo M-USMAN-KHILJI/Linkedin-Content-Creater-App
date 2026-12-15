@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, Image, Keyboard } from 'react-native';
+import { useDispatch } from 'react-redux';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
@@ -10,6 +11,10 @@ import CustomInput from '../../../components/CustomInput/Index';
 import AuthDivider from '../../../components/AuthDivider/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { login } from '../../../services/auth/authApi';
+import { setSession } from '../../../store/slices/sessionSlice';
+import { updateProfile } from '../../../store/slices/userSlice';
 import { loginSchema } from '../../../utils/authValidation';
 import styles from './Style';
 
@@ -21,11 +26,14 @@ const INITIAL_VALUES = {
 };
 
 const LoginScreen = ({ navigation }) => {
+  const dispatch = useDispatch();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { values, errors, setFieldValue, handleBlur, validateAll } =
     useAuthForm(loginSchema, INITIAL_VALUES);
@@ -35,8 +43,9 @@ const LoginScreen = ({ navigation }) => {
     // TODO: Connect LinkedIn OAuth flow (note: app sign-in is separate from LinkedIn publishing auth)
   };
 
-  const handleSignIn = () => {
+  const handleSignIn = async () => {
     setStatusMessage('');
+    setFormError('');
     const result = validateAll();
 
     if (!result.success) {
@@ -49,9 +58,25 @@ const LoginScreen = ({ navigation }) => {
     }
 
     Keyboard.dismiss();
-    setStatusMessage(`Signed in validation passed for ${result.data.email}`);
-    navigation?.replace?.('MainTabs');
-    // TODO: Connect email/password sign-in API
+    setIsSubmitting(true);
+    try {
+      const response = await login({
+        email: result.data.email,
+        password: result.data.password,
+      });
+      dispatch(
+        setSession({
+          accessToken: response.access_token,
+          refreshToken: response.refresh_token,
+        }),
+      );
+      dispatch(updateProfile({ name: response.user.name, avatarUri: null }));
+      navigation?.replace?.('MainTabs');
+    } catch (error) {
+      setFormError(getApiErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -145,9 +170,16 @@ const LoginScreen = ({ navigation }) => {
         </View>
       ) : null}
 
+      {formError ? (
+        <View style={styles.errorBanner}>
+          <AppText style={styles.errorBannerText}>{formError}</AppText>
+        </View>
+      ) : null}
+
       <CustomButton
         title="Sign In"
         onPress={handleSignIn}
+        loading={isSubmitting}
         style={styles.signInButton}
       />
 

@@ -3,6 +3,8 @@ import {
   COLORS,
   FONT_FAMILY,
   FONT_SIZE,
+  RADIUS,
+  SPACING,
   hp,
 } from '../../../constants/Display';
 
@@ -14,6 +16,20 @@ const styles = StyleSheet.create({
   contentContainer: {
     width: '100%',
     alignItems: 'center',
+  },
+  errorBanner: {
+    width: '100%',
+    backgroundColor: COLORS.errorLight,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: hp(1.2),
+    marginTop: hp(0.8),
+  },
+  errorBannerText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONT_FAMILY.medium,
+    color: COLORS.error,
+    textAlign: 'center',
   },
   sendButton: {
     marginTop: hp(1.8),

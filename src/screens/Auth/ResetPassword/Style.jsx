@@ -32,6 +32,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: hp(2.4),
   },
+  errorBanner: {
+    width: '100%',
+    backgroundColor: COLORS.errorLight,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: hp(1.2),
+    marginTop: hp(0.6),
+  },
+  errorBannerText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONT_FAMILY.medium,
+    color: COLORS.error,
+    textAlign: 'center',
+  },
   resetButton: {
     marginTop: hp(1.8),
     marginBottom: hp(2),

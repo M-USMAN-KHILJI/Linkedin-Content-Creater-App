@@ -10,6 +10,8 @@ import AuthScreenContainer from '../../../components/AuthScreenContainer/Index';
 import CustomButton from '../../../components/CustomButton/Index';
 import OtpCodeField from '../../../components/OtpCodeField/Index';
 import { COLORS, wp } from '../../../constants/Display';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { forgotPassword, verifyOtp } from '../../../services/auth/authApi';
 import { setOtpVerified } from '../../../store/slices/authSlice';
 import { otpSchema, validateWithSchema } from '../../../utils/authValidation';
 import styles from './Style';
@@ -22,12 +24,13 @@ const OtpVerificationScreen = ({ navigation }) => {
   const dispatch = useDispatch();
 
   const resetEmail = useSelector(state => state.auth.resetEmail);
-  const mockOtpCode = useSelector(state => state.auth.mockOtpCode);
 
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [resendTimer, setResendTimer] = useState(RESEND_SECONDS);
   const [resendMessage, setResendMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
   // Auto-read SMS OTP on Android when react-native-otp-verify native module is linked
   useEffect(() => {
@@ -86,7 +89,7 @@ const OtpVerificationScreen = ({ navigation }) => {
     }
   };
 
-  const handleVerifyCode = () => {
+  const handleVerifyCode = async () => {
     setResendMessage('');
     const validation = validateWithSchema(otpSchema, { otp });
 
@@ -96,34 +99,39 @@ const OtpVerificationScreen = ({ navigation }) => {
       return;
     }
 
-    if (validation.data.otp !== mockOtpCode) {
-      setError('Invalid verification code. Please check and try again.');
-      otpRef.current?.focus?.();
-      return;
-    }
-
     Keyboard.dismiss();
     setError('');
-    dispatch(setOtpVerified(true));
-    navigation?.navigate?.('ResetPassword');
-    // TODO: Connect verify-OTP API
+    setIsSubmitting(true);
+    try {
+      const response = await verifyOtp({ email: resetEmail, otp: validation.data.otp });
+      dispatch(setOtpVerified({ verified: true, resetToken: response.reset_token }));
+      navigation?.navigate?.('ResetPassword');
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError));
+      otpRef.current?.focus?.();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleResendCode = () => {
-    if (resendTimer > 0) {
+  const handleResendCode = async () => {
+    if (resendTimer > 0 || !resetEmail) {
       return;
     }
 
-    setOtp('');
     setError('');
-    otpRef.current?.clear?.();
-    setResendTimer(RESEND_SECONDS);
-    setResendMessage(
-      resetEmail
-        ? `A new verification code was sent to ${resetEmail}.`
-        : 'A new verification code was sent to your email.',
-    );
-    // TODO: Connect resend-OTP API
+    setIsResending(true);
+    try {
+      await forgotPassword({ email: resetEmail });
+      setOtp('');
+      otpRef.current?.clear?.();
+      setResendTimer(RESEND_SECONDS);
+      setResendMessage(`A new verification code was sent to ${resetEmail}.`);
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError));
+    } finally {
+      setIsResending(false);
+    }
   };
 
   return (
@@ -151,10 +159,6 @@ const OtpVerificationScreen = ({ navigation }) => {
           style={styles.otpWrapper}
         />
 
-        <AppText style={styles.mockHintText}>
-          Demo code for verification: {mockOtpCode}
-        </AppText>
-
         {resendMessage ? (
           <View style={styles.statusBanner}>
             <AppText style={styles.statusBannerText}>{resendMessage}</AppText>
@@ -164,6 +168,7 @@ const OtpVerificationScreen = ({ navigation }) => {
         <CustomButton
           title="Verify Code"
           onPress={handleVerifyCode}
+          loading={isSubmitting}
           style={styles.verifyButton}
         />
 
@@ -172,12 +177,12 @@ const OtpVerificationScreen = ({ navigation }) => {
           <AppTouchable
             activeOpacity={0.7}
             onPress={handleResendCode}
-            disabled={resendTimer > 0}
+            disabled={resendTimer > 0 || isResending}
           >
             <AppText
               style={[
                 styles.resendLink,
-                resendTimer > 0 && styles.resendLinkDisabled,
+                (resendTimer > 0 || isResending) && styles.resendLinkDisabled,
               ]}
             >
               {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend Code'}

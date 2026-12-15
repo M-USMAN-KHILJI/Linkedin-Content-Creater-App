@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, Image, Keyboard } from 'react-native';
+import { useDispatch } from 'react-redux';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
@@ -10,6 +11,10 @@ import CustomInput from '../../../components/CustomInput/Index';
 import AuthDivider from '../../../components/AuthDivider/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { signup } from '../../../services/auth/authApi';
+import { setSession } from '../../../store/slices/sessionSlice';
+import { updateProfile } from '../../../store/slices/userSlice';
 import { signUpSchema } from '../../../utils/authValidation';
 import styles from './Style';
 
@@ -23,6 +28,7 @@ const INITIAL_VALUES = {
 };
 
 const SignUpScreen = ({ navigation }) => {
+  const dispatch = useDispatch();
   const fullNameRef = useRef(null);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -31,6 +37,8 @@ const SignUpScreen = ({ navigation }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmVisible, setIsConfirmVisible] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { values, errors, setFieldValue, handleBlur, validateAll } =
     useAuthForm(signUpSchema, INITIAL_VALUES);
@@ -40,8 +48,9 @@ const SignUpScreen = ({ navigation }) => {
     // TODO: Connect LinkedIn OAuth flow
   };
 
-  const handleCreateAccount = () => {
+  const handleCreateAccount = async () => {
     setStatusMessage('');
+    setFormError('');
     const result = validateAll();
 
     if (!result.success) {
@@ -58,9 +67,26 @@ const SignUpScreen = ({ navigation }) => {
     }
 
     Keyboard.dismiss();
-    setStatusMessage(`Account validation passed for ${result.data.email}`);
-    navigation?.replace?.('MainTabs');
-    // TODO: Connect create account API
+    setIsSubmitting(true);
+    try {
+      const response = await signup({
+        fullName: result.data.fullName,
+        email: result.data.email,
+        password: result.data.password,
+      });
+      dispatch(
+        setSession({
+          accessToken: response.access_token,
+          refreshToken: response.refresh_token,
+        }),
+      );
+      dispatch(updateProfile({ name: response.user.name, avatarUri: null }));
+      navigation?.replace?.('MainTabs');
+    } catch (error) {
+      setFormError(getApiErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSignIn = () => {
@@ -186,9 +212,16 @@ const SignUpScreen = ({ navigation }) => {
         </View>
       ) : null}
 
+      {formError ? (
+        <View style={styles.errorBanner}>
+          <AppText style={styles.errorBannerText}>{formError}</AppText>
+        </View>
+      ) : null}
+
       <CustomButton
         title="Create Account"
         onPress={handleCreateAccount}
+        loading={isSubmitting}
         style={styles.createAccountButton}
       />
 

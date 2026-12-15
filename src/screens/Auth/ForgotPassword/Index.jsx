@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Keyboard } from 'react-native';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import AppText from '../../../components/common/AppText/Index';
@@ -11,6 +11,8 @@ import CustomButton from '../../../components/CustomButton/Index';
 import CustomInput from '../../../components/CustomInput/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { forgotPassword } from '../../../services/auth/authApi';
 import { setResetEmail } from '../../../store/slices/authSlice';
 import { forgotPasswordSchema } from '../../../utils/authValidation';
 import styles from './Style';
@@ -25,8 +27,11 @@ const ForgotPasswordScreen = ({ navigation }) => {
 
   const { values, errors, setFieldValue, handleBlur, validateAll } =
     useAuthForm(forgotPasswordSchema, INITIAL_VALUES);
+  const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSendCode = () => {
+  const handleSendCode = async () => {
+    setFormError('');
     const result = validateAll();
 
     if (!result.success) {
@@ -35,9 +40,16 @@ const ForgotPasswordScreen = ({ navigation }) => {
     }
 
     Keyboard.dismiss();
-    dispatch(setResetEmail(result.data.email));
-    navigation?.navigate?.('OtpVerification');
-    // TODO: Connect send-OTP API
+    setIsSubmitting(true);
+    try {
+      await forgotPassword({ email: result.data.email });
+      dispatch(setResetEmail(result.data.email));
+      navigation?.navigate?.('OtpVerification');
+    } catch (error) {
+      setFormError(getApiErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleBackToLogin = () => {
@@ -70,9 +82,16 @@ const ForgotPasswordScreen = ({ navigation }) => {
           leftIcon={<Mail size={wp(5)} color={COLORS.textPrimary} />}
         />
 
+        {formError ? (
+          <View style={styles.errorBanner}>
+            <AppText style={styles.errorBannerText}>{formError}</AppText>
+          </View>
+        ) : null}
+
         <CustomButton
           title="Send Code"
           onPress={handleSendCode}
+          loading={isSubmitting}
           style={styles.sendButton}
         />
 

@@ -11,6 +11,8 @@ import CustomButton from '../../../components/CustomButton/Index';
 import CustomInput from '../../../components/CustomInput/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { resetPassword } from '../../../services/auth/authApi';
 import { clearPasswordResetState } from '../../../store/slices/authSlice';
 import { resetPasswordSchema } from '../../../utils/authValidation';
 import styles from './Style';
@@ -20,22 +22,23 @@ const INITIAL_VALUES = {
   confirmPassword: '',
 };
 
-const ResetPasswordScreen = ({ navigation, route }) => {
+const ResetPasswordScreen = ({ navigation }) => {
   const newPasswordRef = useRef(null);
   const confirmPasswordRef = useRef(null);
   const dispatch = useDispatch();
   const resetEmail = useSelector(state => state.auth.resetEmail);
+  const resetToken = useSelector(state => state.auth.resetToken);
 
   const [isNewPasswordVisible, setIsNewPasswordVisible] = useState(false);
   const [isConfirmVisible, setIsConfirmVisible] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { values, errors, setFieldValue, handleBlur, validateAll, resetForm } =
     useAuthForm(resetPasswordSchema, INITIAL_VALUES);
 
-  const resetToken = route?.params?.token;
-
-  const handleGoBack = () => {
+    const handleGoBack = () => {
     navigation?.goBack?.();
   };
 
@@ -43,8 +46,9 @@ const ResetPasswordScreen = ({ navigation, route }) => {
     navigation?.navigate?.('Login');
   };
 
-  const handleResetPassword = () => {
+  const handleResetPassword = async () => {
     setStatusMessage('');
+    setFormError('');
     const result = validateAll();
 
     if (!result.success) {
@@ -56,15 +60,25 @@ const ResetPasswordScreen = ({ navigation, route }) => {
       return;
     }
 
+    if (!resetToken) {
+      setFormError('Your verification has expired. Please request a new code.');
+      return;
+    }
+
     Keyboard.dismiss();
-    resetForm();
-    dispatch(clearPasswordResetState());
-    setStatusMessage(
-      resetToken
-        ? 'Your password has been reset. You can now sign in with your new password.'
-        : 'Password reset validation passed. You can now sign in with your new password.',
-    );
-    // TODO: Connect reset-password API using resetToken
+    setIsSubmitting(true);
+    try {
+      await resetPassword({ resetToken, newPassword: result.data.newPassword });
+      resetForm();
+      dispatch(clearPasswordResetState());
+      setStatusMessage(
+        'Your password has been reset. You can now sign in with your new password.',
+      );
+    } catch (error) {
+      setFormError(getApiErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -141,9 +155,17 @@ const ResetPasswordScreen = ({ navigation, route }) => {
           </View>
         ) : null}
 
+        {formError ? (
+          <View style={styles.errorBanner}>
+            <AppText style={styles.errorBannerText}>{formError}</AppText>
+          </View>
+        ) : null}
+
         <CustomButton
           title="Reset Password"
           onPress={handleResetPassword}
+          loading={isSubmitting}
+          disabled={Boolean(statusMessage)}
           style={styles.resetButton}
         />
 

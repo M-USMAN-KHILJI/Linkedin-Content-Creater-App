@@ -8,7 +8,9 @@
     "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "adb:reverse": "adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8081 tcp:8081",
+    "start:clean": "react-native start --reset-cache"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
@@ -23,6 +25,7 @@
     "lucide-react-native": "^1.89.0",
     "react": "19.3.0",
     "react-native": "0.89.0",
+    "react-native-dotenv": "^5.0.0",
     "react-native-element-dropdown": "^2.12.4",
     "react-native-gesture-handler": "^3.5.1",
     "react-native-image-picker": "^8.3.0",
