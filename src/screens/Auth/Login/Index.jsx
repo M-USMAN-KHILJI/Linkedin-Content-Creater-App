@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, Image, Keyboard } from 'react-native';
+import { Linking } from 'react-native';
 import { useDispatch } from 'react-redux';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
@@ -13,6 +14,8 @@ import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
 import { getApiErrorMessage } from '../../../services/api/client';
 import { login } from '../../../services/auth/authApi';
+import { getLinkedInAuthUrl } from '../../../services/linkedin/linkedinAuthApi';
+import { useToast } from '../../../context/ToastContext';
 import { setSession } from '../../../store/slices/sessionSlice';
 import { updateProfile } from '../../../store/slices/userSlice';
 import { loginSchema } from '../../../utils/authValidation';
@@ -27,6 +30,7 @@ const INITIAL_VALUES = {
 
 const LoginScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const { showToast } = useToast();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
 
@@ -38,9 +42,14 @@ const LoginScreen = ({ navigation }) => {
   const { values, errors, setFieldValue, handleBlur, validateAll } =
     useAuthForm(loginSchema, INITIAL_VALUES);
 
-  const handleLinkedInLogin = () => {
+  const handleLinkedInLogin = async () => {
     Keyboard.dismiss();
-    // TODO: Connect LinkedIn OAuth flow (note: app sign-in is separate from LinkedIn publishing auth)
+    try {
+      const { authorization_url } = await getLinkedInAuthUrl();
+      await Linking.openURL(authorization_url);
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    }
   };
 
   const handleSignIn = async () => {
@@ -71,6 +80,7 @@ const LoginScreen = ({ navigation }) => {
         }),
       );
       dispatch(updateProfile({ name: response.user.name, avatarUri: null }));
+      showToast('Login successfully!', 'success');
       navigation?.replace?.('MainTabs');
     } catch (error) {
       setFormError(getApiErrorMessage(error));

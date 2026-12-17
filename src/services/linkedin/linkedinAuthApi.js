@@ -1,0 +1,11 @@
+import apiClient from '../api/client';
+
+export const getLinkedInAuthUrl = async () => {
+  const response = await apiClient.get('/linkedin/auth-url');
+  return response.data;
+};
+
+export const exchangeLinkedInCode = async code => {
+  const response = await apiClient.post('/linkedin/exchange', { code });
+  return response.data;
+};

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, Image, Keyboard } from 'react-native';
+import { Linking } from 'react-native';
 import { useDispatch } from 'react-redux';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
@@ -13,6 +14,8 @@ import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
 import { getApiErrorMessage } from '../../../services/api/client';
 import { signup } from '../../../services/auth/authApi';
+import { getLinkedInAuthUrl } from '../../../services/linkedin/linkedinAuthApi';
+import { useToast } from '../../../context/ToastContext';
 import { setSession } from '../../../store/slices/sessionSlice';
 import { updateProfile } from '../../../store/slices/userSlice';
 import { signUpSchema } from '../../../utils/authValidation';
@@ -29,6 +32,7 @@ const INITIAL_VALUES = {
 
 const SignUpScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const { showToast } = useToast();
   const fullNameRef = useRef(null);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -43,9 +47,14 @@ const SignUpScreen = ({ navigation }) => {
   const { values, errors, setFieldValue, handleBlur, validateAll } =
     useAuthForm(signUpSchema, INITIAL_VALUES);
 
-  const handleLinkedInSignUp = () => {
+  const handleLinkedInSignUp = async () => {
     Keyboard.dismiss();
-    // TODO: Connect LinkedIn OAuth flow
+    try {
+      const { authorization_url } = await getLinkedInAuthUrl();
+      await Linking.openURL(authorization_url);
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    }
   };
 
   const handleCreateAccount = async () => {
@@ -74,14 +83,12 @@ const SignUpScreen = ({ navigation }) => {
         email: result.data.email,
         password: result.data.password,
       });
-      dispatch(
-        setSession({
-          accessToken: response.access_token,
-          refreshToken: response.refresh_token,
-        }),
+      showToast(
+        response?.message ||
+          `Activate your account through the link we sent to ${result.data.email}`,
+        'info',
       );
-      dispatch(updateProfile({ name: response.user.name, avatarUri: null }));
-      navigation?.replace?.('MainTabs');
+      navigation?.replace?.('Login');
     } catch (error) {
       setFormError(getApiErrorMessage(error));
     } finally {

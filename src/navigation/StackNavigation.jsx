@@ -1,6 +1,16 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useEffect } from 'react';
+import { Linking } from 'react-native';
+import { useDispatch } from 'react-redux';
+import {
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useToast } from '../context/ToastContext';
+import { exchangeLinkedInCode } from '../services/linkedin/linkedinAuthApi';
+import { setSession } from '../store/slices/authSlice';
+import { updateProfile } from '../store/slices/userSlice';
+import { getApiErrorMessage } from '../services/api/client';
 
 import SplashScreen from '../screens/Splash Screen/index';
 import LoginScreen from '../screens/Auth/Login/Index';
@@ -17,8 +27,72 @@ import ButtenNavigation from './ButtenNavigation';
 const Stack = createNativeStackNavigator();
 
 const StackNavigation = () => {
+  const navigationRef = useNavigationContainerRef();
+  const dispatch = useDispatch();
+  const { showToast } = useToast();
+
+  useEffect(() => {
+    const handleDeepLink = async url => {
+      if (!url) return;
+      if (url.startsWith('linkedinapp://login')) {
+        if (navigationRef.isReady()) {
+          navigationRef.navigate('Login');
+        }
+        if (url.includes('activated=1')) {
+          showToast('Your account is activated!', 'success');
+        }
+        return;
+      }
+
+      if (url.startsWith('linkedinapp://linkedin-callback')) {
+        const queryString = url.split('?')[1] || '';
+        const params = new URLSearchParams(queryString);
+        const error = params.get('error');
+        const code = params.get('code');
+
+        if (error) {
+          showToast(decodeURIComponent(error), 'error');
+          return;
+        }
+        if (code) {
+          try {
+            const response = await exchangeLinkedInCode(code);
+            dispatch(
+              setSession({
+                accessToken: response.access_token,
+                refreshToken: response.refresh_token,
+              }),
+            );
+            dispatch(
+              updateProfile({
+                name: response.user.name,
+                avatarUri: response.user.avatar_url || null,
+              }),
+            );
+            showToast('Login successfully!', 'success');
+            if (navigationRef.isReady()) {
+              navigationRef.reset({
+                index: 0,
+                routes: [{ name: 'MainTabs' }],
+              });
+            }
+          } catch (err) {
+            showToast(getApiErrorMessage(err), 'error');
+          }
+        }
+      }
+    };
+
+    Linking.getInitialURL().then(handleDeepLink);
+    const subscription = Linking.addEventListener('url', event => {
+      handleDeepLink(event.url);
+    });
+
+    return () => subscription.remove();
+  }, [navigationRef, dispatch, showToast]);
+
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       <Stack.Navigator
         initialRouteName="Splash"
         screenOptions={{ headerShown: false }}
