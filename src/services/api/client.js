@@ -1,6 +1,12 @@
 import axios from 'axios';
 import { API_BASE_URL } from '@env';
 import store from '../../store';
+import { setSession, clearSession } from '../../store/slices/sessionSlice';
+import {
+  savePersistedSession,
+  clearPersistedSession,
+  loadPersistedSession,
+} from '../../utils/persistedSession';
 
 // Falls back to the Android emulator's host-loopback address if the .env
 // value is ever missing, so a misconfigured build fails loudly in dev
@@ -24,6 +30,60 @@ apiClient.interceptors.request.use(config => {
   }
   return config;
 });
+
+// Access tokens expire after ACCESS_TOKEN_EXPIRE_MINUTES (15 min on the
+// backend), so any session active longer than that would otherwise fail
+// every request with 401 forever. On a 401, use the stored refresh token to
+// get a new pair and retry the original request once; `_retry` prevents an
+// infinite loop if the refresh token itself is invalid/expired.
+let refreshPromise = null;
+
+const refreshSession = async () => {
+  const { refreshToken } = store.getState().session;
+  if (!refreshToken) {
+    throw new Error('No refresh token available');
+  }
+  const response = await axios.post(`${baseURL}/auth/refresh`, {
+    refresh_token: refreshToken,
+  });
+  const accessToken = response.data.access_token;
+  const newRefreshToken = response.data.refresh_token;
+  store.dispatch(setSession({ accessToken, refreshToken: newRefreshToken }));
+
+  const persisted = await loadPersistedSession();
+  if (persisted) {
+    await savePersistedSession({
+      accessToken,
+      refreshToken: newRefreshToken,
+      user: persisted.user,
+    });
+  }
+  return accessToken;
+};
+
+apiClient.interceptors.response.use(
+  response => response,
+  async error => {
+    const { config, response } = error;
+    if (response?.status !== 401 || config?._retry) {
+      throw error;
+    }
+    config._retry = true;
+
+    try {
+      refreshPromise = refreshPromise || refreshSession();
+      const accessToken = await refreshPromise;
+      config.headers.Authorization = `Bearer ${accessToken}`;
+      return apiClient(config);
+    } catch (refreshError) {
+      store.dispatch(clearSession());
+      await clearPersistedSession();
+      throw error;
+    } finally {
+      refreshPromise = null;
+    }
+  },
+);
 
 /**
  * Normalizes every failure into a single human-readable message, preferring
