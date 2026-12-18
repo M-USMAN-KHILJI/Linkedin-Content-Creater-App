@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 import { useDispatch } from 'react-redux';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
+import { Mail, Lock, Eye, EyeOff, Check } from 'lucide-react-native';
 
 import AuthScreenContainer from '../../../components/AuthScreenContainer/Index';
 import CustomButton from '../../../components/CustomButton/Index';
@@ -19,6 +19,10 @@ import { useToast } from '../../../context/ToastContext';
 import { setSession } from '../../../store/slices/sessionSlice';
 import { updateProfile } from '../../../store/slices/userSlice';
 import { loginSchema } from '../../../utils/authValidation';
+import {
+  clearPersistedSession,
+  savePersistedSession,
+} from '../../../utils/persistedSession';
 import styles from './Style';
 
 const logoImage = require('../../../assets/logo.png');
@@ -38,6 +42,7 @@ const LoginScreen = ({ navigation }) => {
   const [statusMessage, setStatusMessage] = useState('');
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   const { values, errors, setFieldValue, handleBlur, validateAll } =
     useAuthForm(loginSchema, INITIAL_VALUES);
@@ -79,7 +84,24 @@ const LoginScreen = ({ navigation }) => {
           refreshToken: response.refresh_token,
         }),
       );
-      dispatch(updateProfile({ name: response.user.name, avatarUri: null }));
+      dispatch(
+        updateProfile({
+          name: response.user.name,
+          email: response.user.email,
+          avatarUri: response.user.avatar_url || null,
+        }),
+      );
+
+      if (rememberMe) {
+        await savePersistedSession({
+          accessToken: response.access_token,
+          refreshToken: response.refresh_token,
+          user: response.user,
+        });
+      } else {
+        await clearPersistedSession();
+      }
+
       showToast('Login successfully!', 'success');
       navigation?.replace?.('MainTabs');
     } catch (error) {
@@ -166,13 +188,33 @@ const LoginScreen = ({ navigation }) => {
         onRightIconPress={() => setIsPasswordVisible(prev => !prev)}
       />
 
-      <AppTouchable
-        activeOpacity={0.7}
-        onPress={handleForgotPassword}
-        style={styles.forgotPasswordBtn}
-      >
-        <AppText style={styles.forgotPasswordText}>Forgot password?</AppText>
-      </AppTouchable>
+      <View style={styles.optionsRow}>
+        <AppTouchable
+          activeOpacity={0.7}
+          onPress={() => setRememberMe(prev => !prev)}
+          style={styles.rememberMeRow}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: rememberMe }}
+        >
+          <View
+            style={[
+              styles.rememberMeBox,
+              rememberMe && styles.rememberMeBoxChecked,
+            ]}
+          >
+            {rememberMe ? <Check size={wp(3.4)} color={COLORS.white} /> : null}
+          </View>
+          <AppText style={styles.rememberMeText}>Remember Me</AppText>
+        </AppTouchable>
+
+        <AppTouchable
+          activeOpacity={0.7}
+          onPress={handleForgotPassword}
+          style={styles.forgotPasswordBtn}
+        >
+          <AppText style={styles.forgotPasswordText}>Forgot password?</AppText>
+        </AppTouchable>
+      </View>
 
       {statusMessage ? (
         <View style={styles.statusBanner}>

@@ -53,10 +53,38 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     lineHeight: FONT_SIZE.lg,
   },
-  forgotPasswordBtn: {
-    alignSelf: 'flex-end',
+  optionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: hp(0.2),
     marginBottom: hp(2.6),
+  },
+  rememberMeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  rememberMeBox: {
+    width: wp(5),
+    height: wp(5),
+    borderRadius: RADIUS.xs,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: SPACING.xs,
+  },
+  rememberMeBoxChecked: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  rememberMeText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONT_FAMILY.medium,
+    color: COLORS.textPrimary,
+  },
+  forgotPasswordBtn: {
     paddingVertical: hp(0.4),
   },
   forgotPasswordText: {

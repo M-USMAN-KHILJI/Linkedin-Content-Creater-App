@@ -9,3 +9,8 @@ export const exchangeLinkedInCode = async code => {
   const response = await apiClient.post('/linkedin/exchange', { code });
   return response.data;
 };
+
+export const getLinkedInStatus = async () => {
+  const response = await apiClient.get('/linkedin/me');
+  return response.data;
+};

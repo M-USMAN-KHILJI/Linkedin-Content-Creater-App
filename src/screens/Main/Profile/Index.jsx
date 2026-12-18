@@ -28,6 +28,8 @@ import SettingsRow from '../../../components/common/SettingsRow/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { version as appVersion } from '../../../../package.json';
 import { toggleLinkedInConnection } from '../../../store/slices/linkedinSlice';
+import { clearSession } from '../../../store/slices/sessionSlice';
+import { clearPersistedSession } from '../../../utils/persistedSession';
 import styles from './Style';
 
 const ProfileScreen = ({ navigation }) => {
@@ -85,6 +87,8 @@ const ProfileScreen = ({ navigation }) => {
 
   const handleConfirmSignOut = () => {
     setIsSignOutModalVisible(false);
+    dispatch(clearSession());
+    clearPersistedSession();
     navigation?.getParent?.()?.replace?.('Login');
   };
 

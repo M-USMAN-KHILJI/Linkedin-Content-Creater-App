@@ -16,10 +16,25 @@ const linkedinSlice = createSlice({
     toggleLinkedInConnection(state) {
       state.connected = !state.connected;
     },
+    // Replaces the mock/placeholder data with the real connection status
+    // and profile fetched from GET /linkedin/me.
+    setLinkedInAccount(state, action) {
+      const { connected, name, email, profilePicture } = action.payload;
+      state.connected = Boolean(connected);
+      if (connected) {
+        state.memberName = name || state.memberName;
+        state.email = email || state.email;
+        state.avatarUrl = profilePicture || state.avatarUrl;
+      }
+    },
   },
 });
 
-export const { connectLinkedIn, disconnectLinkedIn, toggleLinkedInConnection } =
-  linkedinSlice.actions;
+export const {
+  connectLinkedIn,
+  disconnectLinkedIn,
+  toggleLinkedInConnection,
+  setLinkedInAccount,
+} = linkedinSlice.actions;
 
 export default linkedinSlice.reducer;

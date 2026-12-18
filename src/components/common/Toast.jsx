@@ -1,28 +1,44 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
+import { CheckCircle2, Info, XCircle } from 'lucide-react-native';
+import { COLORS, FONT_FAMILY, hp, wp } from '../../constants/Display';
 
-const TYPE_COLORS = {
-  success: { bg: '#065f46', border: '#10b981', text: '#ecfdf5' },
-  error: { bg: '#7f1d1d', border: '#ef4444', text: '#fef2f2' },
-  info: { bg: '#1e293b', border: '#38bdf8', text: '#f8fafc' },
+const TYPE_CONFIG = {
+  success: {
+    accent: COLORS.success,
+    iconBg: COLORS.successLight,
+    Icon: CheckCircle2,
+  },
+  error: {
+    accent: COLORS.error,
+    iconBg: COLORS.errorLight,
+    Icon: XCircle,
+  },
+  info: {
+    accent: COLORS.primary,
+    iconBg: COLORS.primaryLight,
+    Icon: Info,
+  },
 };
 
 export default function Toast({ visible, message, type = 'info', onHide }) {
   const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(-20)).current;
+  const translateY = useRef(new Animated.Value(-24)).current;
 
   useEffect(() => {
     if (!visible) return;
     Animated.parallel([
-      Animated.timing(opacity, {
+      Animated.spring(opacity, {
         toValue: 1,
-        duration: 220,
         useNativeDriver: true,
+        speed: 18,
+        bounciness: 6,
       }),
-      Animated.timing(translateY, {
+      Animated.spring(translateY, {
         toValue: 0,
-        duration: 220,
         useNativeDriver: true,
+        speed: 18,
+        bounciness: 6,
       }),
     ]).start();
 
@@ -34,7 +50,7 @@ export default function Toast({ visible, message, type = 'info', onHide }) {
           useNativeDriver: true,
         }),
         Animated.timing(translateY, {
-          toValue: -20,
+          toValue: -24,
           duration: 200,
           useNativeDriver: true,
         }),
@@ -48,7 +64,7 @@ export default function Toast({ visible, message, type = 'info', onHide }) {
 
   if (!visible || !message) return null;
 
-  const palette = TYPE_COLORS[type] || TYPE_COLORS.info;
+  const { accent, iconBg, Icon } = TYPE_CONFIG[type] || TYPE_CONFIG.info;
 
   return (
     <Animated.View
@@ -58,14 +74,16 @@ export default function Toast({ visible, message, type = 'info', onHide }) {
         {
           opacity,
           transform: [{ translateY }],
-          backgroundColor: palette.bg,
-          borderColor: palette.border,
+          borderLeftColor: accent,
         },
       ]}
     >
-      <View style={styles.content}>
-        <Text style={[styles.text, { color: palette.text }]}>{message}</Text>
+      <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
+        <Icon size={wp(5)} color={accent} strokeWidth={2.4} />
       </View>
+      <Text style={styles.text} numberOfLines={3}>
+        {message}
+      </Text>
     </Animated.View>
   );
 }
@@ -73,28 +91,36 @@ export default function Toast({ visible, message, type = 'info', onHide }) {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: 52,
-    left: 20,
-    right: 20,
+    top: hp(6.5),
+    left: wp(4),
+    right: wp(4),
     zIndex: 9999,
-    elevation: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-  },
-  content: {
+    elevation: 12,
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    borderLeftWidth: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.16,
+    shadowRadius: 20,
+  },
+  iconWrap: {
+    width: wp(9),
+    height: wp(9),
+    borderRadius: wp(4.5),
+    alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 12,
   },
   text: {
-    fontSize: 14,
-    fontWeight: '600',
-    textAlign: 'center',
+    flex: 1,
+    fontSize: 13.5,
+    lineHeight: 19,
+    fontFamily: FONT_FAMILY.medium || FONT_FAMILY.regular,
+    color: COLORS.textPrimary,
   },
 });

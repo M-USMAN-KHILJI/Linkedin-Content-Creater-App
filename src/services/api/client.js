@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '@env';
+import store from '../../store';
 
 // Falls back to the Android emulator's host-loopback address if the .env
 // value is ever missing, so a misconfigured build fails loudly in dev
@@ -11,6 +12,17 @@ const apiClient = axios.create({
   baseURL,
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
+});
+
+// Attaches the signed-in user's access token to every request, so
+// authenticated endpoints (e.g. GET /linkedin/me) work without each caller
+// having to pass it manually.
+apiClient.interceptors.request.use(config => {
+  const { accessToken } = store.getState().session;
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  return config;
 });
 
 /**

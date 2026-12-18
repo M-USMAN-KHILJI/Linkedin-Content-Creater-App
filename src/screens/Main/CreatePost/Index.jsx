@@ -20,6 +20,8 @@ import GenerationProgressCard from '../../../components/post/GenerationProgressC
 import PostPreviewCard from '../../../components/post/PostPreviewCard/Index';
 import PromptCheckbox from '../../../components/post/PromptCheckbox/Index';
 import { COLORS, wp } from '../../../constants/Display';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { generatePost, updatePostStatus as updatePostStatusApi } from '../../../services/content/postsApi';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
 import {
   addGeneratedPost,
@@ -46,6 +48,7 @@ const CreatePostScreen = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [stageIndex, setStageIndex] = useState(0);
   const [generatedPost, setGeneratedPost] = useState(null);
+  const [generationError, setGenerationError] = useState('');
   const [showForm, setShowForm] = useState(true);
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
@@ -99,6 +102,7 @@ const CreatePostScreen = () => {
     }
 
     setPromptError('');
+    setGenerationError('');
 
     if (!linkedInConnected) {
       Keyboard.dismiss();
@@ -123,9 +127,10 @@ const CreatePostScreen = () => {
     setIsLinkedInModalVisible(false);
   };
 
-  const startGeneration = trimmed => {
+  const startGeneration = async trimmed => {
     Keyboard.dismiss();
     setGeneratedPost(null);
+    setGenerationError('');
     setShowForm(false);
     setIsGenerating(true);
     setStageIndex(0);
@@ -136,49 +141,28 @@ const CreatePostScreen = () => {
     timersRef.current.forEach(t => clearTimeout(t));
     timersRef.current = [];
 
-    const t1 = setTimeout(() => setStageIndex(1), 700);
-    const t2 = setTimeout(() => setStageIndex(2), 1400);
-    const t3 = setTimeout(() => {
-      const idSuffix = Date.now();
-      const newPost = {
-        postId: `post_${idSuffix}`,
-        jobId: `job_${idSuffix}`,
-        topic: trimmed,
-        postText:
-          'Key takeaways from recent industry research:\n• Teams adopting structured AI workflows see faster iteration without sacrificing quality.\n• Human review remains essential for brand voice, accuracy, and trust.\n\nWhat has been your experience? Share your thoughts below.',
-        hashtags: [
-          '#LinkedInAI',
-          '#ThoughtLeadership',
-          '#IndustryInsights',
-          '#Productivity',
-        ],
-        imageUrl: `https://picsum.photos/seed/${idSuffix}/800/500`,
-        sources: [
-          {
-            title: 'AI Workflow Adoption & Governance Report',
-            url: 'https://www.linkedin.com',
-          },
-          {
-            title: 'Enterprise Content Strategy Benchmarks',
-            url: 'https://openai.com',
-          },
-        ],
-        version: 1,
-        sourcesCount: 2,
-        status: POST_STATUS.PENDING_APPROVAL,
-        updatedAt: 'Just now',
-      };
+    // Research -> drafting -> image generation happen in one backend call;
+    // these timers just advance the progress UI to reflect roughly where
+    // that single request is likely to be, since the stages aren't streamed.
+    const t1 = setTimeout(() => setStageIndex(1), 2500);
+    const t2 = setTimeout(() => setStageIndex(2), 6000);
+    timersRef.current.push(t1, t2);
 
+    try {
+      const newPost = await generatePost(trimmed);
       dispatch(addGeneratedPost(newPost));
       setGeneratedPost(newPost);
-      setIsGenerating(false);
 
       if (!savePrompt) {
         setPrompt('');
       }
-    }, 2100);
-
-    timersRef.current.push(t1, t2, t3);
+    } catch (error) {
+      setGenerationError(getApiErrorMessage(error));
+      setShowForm(true);
+    } finally {
+      timersRef.current.forEach(t => clearTimeout(t));
+      setIsGenerating(false);
+    }
   };
 
   const handlePostDecision = (post, status) => {
@@ -189,6 +173,9 @@ const CreatePostScreen = () => {
     if (!savePrompt) {
       setPrompt('');
     }
+    // Persist the decision; the local status update above already reflects
+    // it immediately, so a slow/failed request here doesn't block the UI.
+    updatePostStatusApi(post.postId, status).catch(() => {});
   };
 
   const handleAcceptPost = post => {
@@ -224,6 +211,12 @@ const CreatePostScreen = () => {
               post with hashtags, and generate a matching image.
             </AppText>
           </View>
+
+          {generationError ? (
+            <View style={styles.formCard}>
+              <AppText style={styles.errorText}>{generationError}</AppText>
+            </View>
+          ) : null}
 
           {showForm ? (
             <View style={styles.formCard}>

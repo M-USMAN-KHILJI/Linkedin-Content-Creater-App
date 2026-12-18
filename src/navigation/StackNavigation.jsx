@@ -1,14 +1,18 @@
 import React, { useEffect } from 'react';
 import { Linking } from 'react-native';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   NavigationContainer,
   useNavigationContainerRef,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useToast } from '../context/ToastContext';
-import { exchangeLinkedInCode } from '../services/linkedin/linkedinAuthApi';
-import { setSession } from '../store/slices/authSlice';
+import {
+  exchangeLinkedInCode,
+  getLinkedInStatus,
+} from '../services/linkedin/linkedinAuthApi';
+import { setSession } from '../store/slices/sessionSlice';
+import { setLinkedInAccount } from '../store/slices/linkedinSlice';
 import { updateProfile } from '../store/slices/userSlice';
 import { getApiErrorMessage } from '../services/api/client';
 
@@ -30,6 +34,30 @@ const StackNavigation = () => {
   const navigationRef = useNavigationContainerRef();
   const dispatch = useDispatch();
   const { showToast } = useToast();
+  const isAuthenticated = useSelector(state => state.session.isAuthenticated);
+
+  // Replaces the LinkedIn mock/placeholder data with whatever is really
+  // stored for this user (see GET /linkedin/me), covering every path that
+  // leads to an authenticated session: normal login, LinkedIn login, and a
+  // restored "Remember Me" session.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    getLinkedInStatus()
+      .then(status => {
+        dispatch(
+          setLinkedInAccount({
+            connected: status.connected,
+            name: status.name,
+            email: status.email,
+            profilePicture: status.profile_picture,
+          }),
+        );
+      })
+      .catch(() => {
+        // Non-fatal: the LinkedIn card just keeps showing "not connected".
+      });
+  }, [isAuthenticated, dispatch]);
 
   useEffect(() => {
     const handleDeepLink = async url => {
@@ -66,6 +94,7 @@ const StackNavigation = () => {
             dispatch(
               updateProfile({
                 name: response.user.name,
+                email: response.user.email,
                 avatarUri: response.user.avatar_url || null,
               }),
             );

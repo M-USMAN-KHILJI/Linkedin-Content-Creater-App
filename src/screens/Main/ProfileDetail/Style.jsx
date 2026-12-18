@@ -32,6 +32,9 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: wp(11),
   },
+  keyboardView: {
+    flex: 1,
+  },
   content: {
     paddingHorizontal: SPACING.md,
     paddingBottom: hp(3),

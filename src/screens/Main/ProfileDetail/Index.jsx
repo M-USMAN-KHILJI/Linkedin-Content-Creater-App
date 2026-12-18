@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StatusBar, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, View } from 'react-native';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -131,58 +131,64 @@ const ProfileDetailScreen = ({ navigation }) => {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior="padding"
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
-        <View style={styles.avatarSection}>
-          <EditableAvatar
-            name={user.name}
-            uri={user.avatarUri}
-            onPress={() => setIsSheetVisible(true)}
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.avatarSection}>
+            <EditableAvatar
+              name={user.name}
+              uri={user.avatarUri}
+              onPress={() => setIsSheetVisible(true)}
+            />
+            <AppText style={styles.avatarHint}>
+              {avatarUri === user.avatarUri
+                ? 'Tap the photo to change it'
+                : 'Tap Save Changes to update your photo'}
+            </AppText>
+          </View>
+
+          <AppText style={styles.label}>Username</AppText>
+          <CustomInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Your name"
+            accessibilityLabel="Username"
+            autoCapitalize="words"
+            maxLength={50}
+            leftIcon={<User size={wp(4.8)} color={COLORS.mutedText} />}
+            error={trimmedName ? '' : 'Enter a username.'}
           />
-          <AppText style={styles.avatarHint}>
-            {avatarUri === user.avatarUri
-              ? 'Tap the photo to change it'
-              : 'Tap Save Changes to update your photo'}
-          </AppText>
+
+          <AppText style={styles.label}>Email</AppText>
+          <View style={styles.readOnlyField}>
+            <Mail size={wp(4.8)} color={COLORS.mutedText} />
+            <AppText style={styles.readOnlyText} numberOfLines={1}>
+              {user.email}
+            </AppText>
+            <Lock size={wp(4)} color={COLORS.mutedText} />
+          </View>
+          <AppText style={styles.helperText}>Your email cannot be changed.</AppText>
+
+          <AppText style={styles.sectionLabel}>LinkedIn Account</AppText>
+          <LinkedInAccountCard
+            connected={linkedIn.connected}
+            name={linkedIn.memberName}
+            email={linkedIn.email}
+            avatarUrl={linkedIn.avatarUrl}
+          />
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <CustomButton title="Save Changes" onPress={handleSave} disabled={!canSave} />
         </View>
-
-        <AppText style={styles.label}>Username</AppText>
-        <CustomInput
-          value={name}
-          onChangeText={setName}
-          placeholder="Your name"
-          accessibilityLabel="Username"
-          autoCapitalize="words"
-          maxLength={50}
-          leftIcon={<User size={wp(4.8)} color={COLORS.mutedText} />}
-          error={trimmedName ? '' : 'Enter a username.'}
-        />
-
-        <AppText style={styles.label}>Email</AppText>
-        <View style={styles.readOnlyField}>
-          <Mail size={wp(4.8)} color={COLORS.mutedText} />
-          <AppText style={styles.readOnlyText} numberOfLines={1}>
-            {user.email}
-          </AppText>
-          <Lock size={wp(4)} color={COLORS.mutedText} />
-        </View>
-        <AppText style={styles.helperText}>Your email cannot be changed.</AppText>
-
-        <AppText style={styles.sectionLabel}>LinkedIn Account</AppText>
-        <LinkedInAccountCard
-          connected={linkedIn.connected}
-          name={linkedIn.memberName}
-          email={linkedIn.email}
-          avatarUrl={linkedIn.avatarUrl}
-        />
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <CustomButton title="Save Changes" onPress={handleSave} disabled={!canSave} />
-      </View>
+      </KeyboardAvoidingView>
 
       <AppModal
         visible={isSheetVisible}
