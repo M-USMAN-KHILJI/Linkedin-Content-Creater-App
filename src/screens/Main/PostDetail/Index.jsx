@@ -8,8 +8,10 @@ import { ArrowLeft } from 'lucide-react-native';
 
 import PostPreviewCard from '../../../components/post/PostPreviewCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { updatePostStatus as updatePostStatusApi } from '../../../services/content/postsApi';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
-import { updatePostStatus } from '../../../store/slices/contentSlice';
+import { replacePost, updatePostStatus } from '../../../store/slices/contentSlice';
 import styles from './Style';
 
 const PostDetailScreen = ({ route, navigation }) => {
@@ -19,16 +21,33 @@ const PostDetailScreen = ({ route, navigation }) => {
     state.content.posts.find(item => item.postId === postId),
   );
 
-  const handleAccept = target => {
+  const handleAccept = async target => {
+    // Publishing is a real network call to LinkedIn, so show a PUBLISHING
+    // state and wait for the backend's actual result (PUBLISHED or FAILED)
+    // instead of assuming success.
     dispatch(
-      updatePostStatus({ postId: target.postId, status: POST_STATUS.PUBLISHED }),
+      replacePost({ ...target, status: POST_STATUS.PUBLISHING, errorMessage: null }),
     );
+
+    try {
+      const updated = await updatePostStatusApi(target.postId, POST_STATUS.PUBLISHED);
+      dispatch(replacePost(updated));
+    } catch (error) {
+      dispatch(
+        replacePost({
+          ...target,
+          status: POST_STATUS.FAILED,
+          errorMessage: getApiErrorMessage(error),
+        }),
+      );
+    }
   };
 
   const handleReject = target => {
     dispatch(
       updatePostStatus({ postId: target.postId, status: POST_STATUS.REJECTED }),
     );
+    updatePostStatusApi(target.postId, POST_STATUS.REJECTED).catch(() => {});
   };
 
   return (

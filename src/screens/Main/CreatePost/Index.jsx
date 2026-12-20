@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StatusBar,
@@ -21,15 +22,16 @@ import PostPreviewCard from '../../../components/post/PostPreviewCard/Index';
 import PromptCheckbox from '../../../components/post/PromptCheckbox/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { getApiErrorMessage } from '../../../services/api/client';
+import { getLinkedInAuthUrl } from '../../../services/linkedin/linkedinAuthApi';
 import { generatePost, updatePostStatus as updatePostStatusApi } from '../../../services/content/postsApi';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
 import {
   addGeneratedPost,
   clearSavedPrompt,
+  replacePost,
   setSavedPromptConfig,
   updatePostStatus,
 } from '../../../store/slices/contentSlice';
-import { connectLinkedIn } from '../../../store/slices/linkedinSlice';
 import styles from './Style';
 
 const CreatePostScreen = () => {
@@ -38,7 +40,8 @@ const CreatePostScreen = () => {
   const savePromptEnabled = useSelector(
     state => state.content.savePromptEnabled,
   );
-  const linkedInConnected = useSelector(state => state.linkedin.connected);
+  const linkedInAccount = useSelector(state => state.linkedin);
+  const linkedInConnected = linkedInAccount.connected;
 
   const [prompt, setPrompt] = useState(
     savePromptEnabled ? savedPrompt : '',
@@ -55,7 +58,6 @@ const CreatePostScreen = () => {
   const [isConnectingLinkedIn, setIsConnectingLinkedIn] = useState(false);
 
   const timersRef = useRef([]);
-  const connectTimerRef = useRef(null);
 
   const isPromptLocked =
     savePrompt && !!savedPrompt && !isEditingPrompt;
@@ -71,9 +73,6 @@ const CreatePostScreen = () => {
   useEffect(() => {
     return () => {
       timersRef.current.forEach(t => clearTimeout(t));
-      if (connectTimerRef.current) {
-        clearTimeout(connectTimerRef.current);
-      }
     };
   }, []);
 
@@ -113,14 +112,17 @@ const CreatePostScreen = () => {
     startGeneration(trimmed);
   };
 
-  const handleConnectLinkedIn = () => {
+  const handleConnectLinkedIn = async () => {
     setIsConnectingLinkedIn(true);
-    connectTimerRef.current = setTimeout(() => {
-      dispatch(connectLinkedIn());
-      setIsConnectingLinkedIn(false);
+    try {
+      const { authorization_url } = await getLinkedInAuthUrl();
+      await Linking.openURL(authorization_url);
       setIsLinkedInModalVisible(false);
-      startGeneration(prompt.trim());
-    }, 900);
+    } catch (error) {
+      setGenerationError(getApiErrorMessage(error));
+    } finally {
+      setIsConnectingLinkedIn(false);
+    }
   };
 
   const handleCloseLinkedInModal = () => {
@@ -165,8 +167,8 @@ const CreatePostScreen = () => {
     }
   };
 
-  const handlePostDecision = (post, status) => {
-    dispatch(updatePostStatus({ postId: post.postId, status }));
+  const handleRejectPost = post => {
+    dispatch(updatePostStatus({ postId: post.postId, status: POST_STATUS.REJECTED }));
     setGeneratedPost(null);
     setShowForm(true);
     setPromptError('');
@@ -175,15 +177,39 @@ const CreatePostScreen = () => {
     }
     // Persist the decision; the local status update above already reflects
     // it immediately, so a slow/failed request here doesn't block the UI.
-    updatePostStatusApi(post.postId, status).catch(() => {});
+    updatePostStatusApi(post.postId, POST_STATUS.REJECTED).catch(() => {});
   };
 
-  const handleAcceptPost = post => {
-    handlePostDecision(post, POST_STATUS.PUBLISHED);
-  };
+  const handleAcceptPost = async post => {
+    // Publishing is a real network call to LinkedIn, so show a PUBLISHING
+    // state and wait for the backend's actual result (PUBLISHED or FAILED)
+    // instead of assuming success.
+    const publishingPost = { ...post, status: POST_STATUS.PUBLISHING, errorMessage: null };
+    setGeneratedPost(publishingPost);
+    dispatch(replacePost(publishingPost));
 
-  const handleRejectPost = post => {
-    handlePostDecision(post, POST_STATUS.REJECTED);
+    try {
+      const updated = await updatePostStatusApi(post.postId, POST_STATUS.PUBLISHED);
+      setGeneratedPost(updated);
+      dispatch(replacePost(updated));
+
+      if (updated.status === POST_STATUS.PUBLISHED) {
+        setShowForm(true);
+        setPromptError('');
+        setGeneratedPost(null);
+        if (!savePrompt) {
+          setPrompt('');
+        }
+      }
+    } catch (error) {
+      const failedPost = {
+        ...post,
+        status: POST_STATUS.FAILED,
+        errorMessage: getApiErrorMessage(error),
+      };
+      setGeneratedPost(failedPost);
+      dispatch(replacePost(failedPost));
+    }
   };
 
   return (

@@ -41,6 +41,17 @@ const contentSlice = createSlice({
         target.updatedAt = 'Just now';
       }
     },
+    // Overwrites a post with the backend's response after a status change
+    // that involves a real side effect (e.g. publishing to LinkedIn), so the
+    // UI reflects what actually happened (PUBLISHED or FAILED) rather than
+    // an optimistic guess.
+    replacePost(state, action) {
+      const updated = action.payload;
+      const index = state.posts.findIndex(p => p.postId === updated.postId);
+      if (index !== -1) {
+        state.posts[index] = updated;
+      }
+    },
   },
 });
 
@@ -49,6 +60,7 @@ export const {
   clearSavedPrompt,
   addGeneratedPost,
   updatePostStatus,
+  replacePost,
 } = contentSlice.actions;
 
 export default contentSlice.reducer;

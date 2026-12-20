@@ -1,27 +1,28 @@
 import React from 'react';
-import { Image, Linking, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, View } from 'react-native';
+import { useSelector } from 'react-redux';
 import AppText from '../../common/AppText/Index';
 import AppTouchable from '../../common/AppTouchable/Index';
-import { Check, ExternalLink, ShieldAlert, X } from 'lucide-react-native';
+import { Check, ExternalLink, RotateCw, ShieldAlert, X } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
 import StatusBadge from '../../common/StatusBadge/Index';
+import UserAvatar from '../../common/UserAvatar/Index';
 import styles from './Style';
 
-const PostPreviewCard = ({
-  post,
-  authorName = 'Alex Morgan',
-  authorHeadline = 'Senior Product & AI Strategist',
-  onAccept,
-  onReject,
-}) => {
+const PostPreviewCard = ({ post, onAccept, onReject }) => {
+  const linkedInAccount = useSelector(state => state.linkedin);
+  const authorName = linkedInAccount.memberName || 'You';
+
   if (!post) {
     return null;
   }
 
   const isPending = post.status === POST_STATUS.PENDING_APPROVAL;
+  const isPublishing = post.status === POST_STATUS.PUBLISHING;
   const isPublished = post.status === POST_STATUS.PUBLISHED;
   const isRejected = post.status === POST_STATUS.REJECTED;
+  const isFailed = post.status === POST_STATUS.FAILED;
 
   const handleOpenSource = url => {
     if (url) {
@@ -33,16 +34,9 @@ const PostPreviewCard = ({
     <View style={styles.card}>
       <View style={styles.headerRow}>
         <View style={styles.authorRow}>
-          <View style={styles.avatar}>
-            <AppText style={styles.avatarText}>
-              {(authorName || 'A')[0].toUpperCase()}
-            </AppText>
-          </View>
+          <UserAvatar name={authorName} uri={linkedInAccount.avatarUrl} size={wp(10)} />
           <View style={styles.authorMeta}>
             <AppText style={styles.authorName}>{authorName}</AppText>
-            <AppText style={styles.authorHeadline} numberOfLines={1}>
-              {authorHeadline}
-            </AppText>
           </View>
         </View>
         <StatusBadge status={post.status} />
@@ -126,6 +120,13 @@ const PostPreviewCard = ({
         </>
       ) : null}
 
+      {isPublishing ? (
+        <View style={[styles.finalBanner, styles.publishingBanner]}>
+          <ActivityIndicator color={COLORS.primary} />
+          <AppText style={styles.publishingText}>Publishing to LinkedIn...</AppText>
+        </View>
+      ) : null}
+
       {isPublished ? (
         <View style={[styles.finalBanner, styles.publishedBanner]}>
           <AppText style={styles.publishedText}>
@@ -140,6 +141,25 @@ const PostPreviewCard = ({
             Rejected. This version will never be published to LinkedIn.
           </AppText>
         </View>
+      ) : null}
+
+      {isFailed ? (
+        <>
+          <View style={[styles.finalBanner, styles.rejectedBanner]}>
+            <AppText style={styles.rejectedText}>
+              {post.errorMessage || 'Publishing to LinkedIn failed.'}
+            </AppText>
+          </View>
+          <AppTouchable
+            activeOpacity={0.85}
+            onPress={() => onAccept?.(post)}
+            style={[styles.actionBtn, styles.acceptBtn, styles.retryBtn]}
+            accessibilityRole="button"
+          >
+            <RotateCw size={wp(4.2)} color={COLORS.white} />
+            <AppText style={styles.acceptText}>Try Again</AppText>
+          </AppTouchable>
+        </>
       ) : null}
     </View>
   );

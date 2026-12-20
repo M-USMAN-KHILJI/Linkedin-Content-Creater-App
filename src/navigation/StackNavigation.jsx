@@ -98,7 +98,22 @@ const StackNavigation = () => {
                 avatarUri: response.user.avatar_url || null,
               }),
             );
-            showToast('Login successfully!', 'success');
+            try {
+              const status = await getLinkedInStatus();
+              dispatch(
+                setLinkedInAccount({
+                  connected: status.connected,
+                  name: status.name,
+                  email: status.email,
+                  profilePicture: status.profile_picture,
+                }),
+              );
+            } catch (statusErr) {
+              // Non-fatal: the LinkedIn card just keeps its previous state.
+            }
+            showToast('LinkedIn connected successfully!', 'success');
+            // Note: this deep link also fires for "Continue with LinkedIn" on
+            // the Login screen, where it doubles as the sign-in confirmation.
             if (navigationRef.isReady()) {
               navigationRef.reset({
                 index: 0,

@@ -20,6 +20,7 @@ const mapPost = data => ({
   imageUrl: toAbsoluteImageUrl(data.imageUrl),
   sources: data.sources || [],
   status: data.status,
+  errorMessage: data.errorMessage || null,
   version: 1,
   sourcesCount: (data.sources || []).length,
   updatedAt: data.updatedAt,

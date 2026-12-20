@@ -77,6 +77,8 @@ const AppModal = ({
                 title={action.label}
                 leftIcon={action.icon}
                 onPress={action.onPress}
+                loading={action.loading}
+                disabled={action.disabled}
                 style={[
                   styles.actionButton,
                   isDestructive && styles.destructiveButton,

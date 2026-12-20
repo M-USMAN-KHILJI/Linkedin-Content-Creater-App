@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import { Linking, RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,7 +21,13 @@ import RecentPostCard from '../../../components/dashboard/RecentPostCard/Index';
 import StatsCard from '../../../components/dashboard/StatsCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
-import { toggleLinkedInConnection } from '../../../store/slices/linkedinSlice';
+import { useToast } from '../../../context/ToastContext';
+import { getApiErrorMessage } from '../../../services/api/client';
+import {
+  disconnectLinkedInAccount,
+  getLinkedInAuthUrl,
+} from '../../../services/linkedin/linkedinAuthApi';
+import { disconnectLinkedIn } from '../../../store/slices/linkedinSlice';
 import styles from './Style';
 
 const GENERATING_STAGE_LABEL = {
@@ -31,12 +37,14 @@ const GENERATING_STAGE_LABEL = {
 
 const DashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const { showToast } = useToast();
   const [refreshing, setRefreshing] = useState(false);
   const linkedInAccount = useSelector(state => state.linkedin);
   const user = useSelector(state => state.user);
   const posts = useSelector(state => state.content.posts);
   const notifications = useSelector(state => state.notifications.items);
   const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
+  const [isLinkedInBusy, setIsLinkedInBusy] = useState(false);
 
   const activeGeneratingPost = useMemo(
     () =>
@@ -94,9 +102,31 @@ const DashboardScreen = ({ navigation }) => {
     setIsLinkedInModalVisible(false);
   };
 
-  const handleToggleLinkedInConnection = () => {
-    dispatch(toggleLinkedInConnection());
-    setIsLinkedInModalVisible(false);
+  const handleConnectLinkedIn = async () => {
+    setIsLinkedInBusy(true);
+    try {
+      const { authorization_url } = await getLinkedInAuthUrl();
+      await Linking.openURL(authorization_url);
+      setIsLinkedInModalVisible(false);
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    } finally {
+      setIsLinkedInBusy(false);
+    }
+  };
+
+  const handleDisconnectLinkedIn = async () => {
+    setIsLinkedInBusy(true);
+    try {
+      await disconnectLinkedInAccount();
+      dispatch(disconnectLinkedIn());
+      showToast('LinkedIn account disconnected.', 'success');
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    } finally {
+      setIsLinkedInBusy(false);
+      setIsLinkedInModalVisible(false);
+    }
   };
 
   const handleSeeAllNotifications = () => {
@@ -252,15 +282,17 @@ const DashboardScreen = ({ navigation }) => {
         }
         message={
           linkedInAccount.connected
-            ? `Connected as ${linkedInAccount.memberName}. Dedicated LinkedIn OAuth management will be on the LinkedIn Account screen.`
-            : 'Connect your LinkedIn profile via backend OAuth before publishing approved posts.'
+            ? `Connected as ${linkedInAccount.memberName}.`
+            : 'Connect your LinkedIn profile via LinkedIn OAuth before publishing approved posts.'
         }
         actions={[
           {
-            label: linkedInAccount.connected
-              ? 'Simulate Disconnect'
-              : 'Simulate Connect',
-            onPress: handleToggleLinkedInConnection,
+            label: linkedInAccount.connected ? 'Disconnect' : 'Connect LinkedIn',
+            style: linkedInAccount.connected ? 'destructive' : undefined,
+            onPress: linkedInAccount.connected
+              ? handleDisconnectLinkedIn
+              : handleConnectLinkedIn,
+            loading: isLinkedInBusy,
           },
           {
             label: 'Close',

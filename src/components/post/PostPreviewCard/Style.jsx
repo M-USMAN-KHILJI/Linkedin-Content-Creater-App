@@ -34,21 +34,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingRight: SPACING.sm,
-  },
-  avatar: {
-    width: wp(10),
-    height: wp(10),
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: SPACING.sm,
-  },
-  avatarText: {
-    fontSize: FONT_SIZE.md,
-    fontFamily: FONT_FAMILY.bold,
-    fontWeight: '700',
-    color: COLORS.primaryDark,
+    gap: wp(2.5),
   },
   authorMeta: {
     flex: 1,
@@ -58,11 +44,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.bold,
     fontWeight: '700',
     color: COLORS.textPrimary,
-  },
-  authorHeadline: {
-    fontSize: FONT_SIZE.xs,
-    fontFamily: FONT_FAMILY.regular,
-    color: COLORS.mutedText,
   },
   postText: {
     fontSize: FONT_SIZE.sm,
@@ -183,6 +164,21 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     padding: SPACING.sm,
     alignItems: 'center',
+  },
+  publishingBanner: {
+    backgroundColor: COLORS.primaryLight,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: wp(2),
+  },
+  publishingText: {
+    fontSize: FONT_SIZE.sm,
+    fontFamily: FONT_FAMILY.semiBold,
+    fontWeight: '600',
+    color: COLORS.primaryDark,
+  },
+  retryBtn: {
+    marginTop: hp(1),
   },
   publishedBanner: {
     backgroundColor: COLORS.successLight,

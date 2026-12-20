@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StatusBar, View } from 'react-native';
+import { Alert, Linking, ScrollView, StatusBar, View } from 'react-native';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,13 +27,20 @@ import UserAvatar from '../../../components/common/UserAvatar/Index';
 import SettingsRow from '../../../components/common/SettingsRow/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { version as appVersion } from '../../../../package.json';
-import { toggleLinkedInConnection } from '../../../store/slices/linkedinSlice';
+import { useToast } from '../../../context/ToastContext';
+import { getApiErrorMessage } from '../../../services/api/client';
+import {
+  disconnectLinkedInAccount,
+  getLinkedInAuthUrl,
+} from '../../../services/linkedin/linkedinAuthApi';
+import { disconnectLinkedIn } from '../../../store/slices/linkedinSlice';
 import { clearSession } from '../../../store/slices/sessionSlice';
 import { clearPersistedSession } from '../../../utils/persistedSession';
 import styles from './Style';
 
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const { showToast } = useToast();
   const user = useSelector(state => state.user);
   const linkedInAccount = useSelector(state => state.linkedin);
 
@@ -43,6 +50,7 @@ const ProfileScreen = ({ navigation }) => {
   const [notifyPublished, setNotifyPublished] = useState(true);
   const [notifyRejectedFailed, setNotifyRejectedFailed] = useState(true);
   const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
+  const [isLinkedInBusy, setIsLinkedInBusy] = useState(false);
   const [isSignOutModalVisible, setIsSignOutModalVisible] = useState(false);
 
   const showComingSoon = (title, message) => {
@@ -57,9 +65,31 @@ const ProfileScreen = ({ navigation }) => {
     setIsLinkedInModalVisible(false);
   };
 
-  const handleToggleLinkedInConnection = () => {
-    dispatch(toggleLinkedInConnection());
-    setIsLinkedInModalVisible(false);
+  const handleConnectLinkedIn = async () => {
+    setIsLinkedInBusy(true);
+    try {
+      const { authorization_url } = await getLinkedInAuthUrl();
+      await Linking.openURL(authorization_url);
+      setIsLinkedInModalVisible(false);
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    } finally {
+      setIsLinkedInBusy(false);
+    }
+  };
+
+  const handleDisconnectLinkedIn = async () => {
+    setIsLinkedInBusy(true);
+    try {
+      await disconnectLinkedInAccount();
+      dispatch(disconnectLinkedIn());
+      showToast('LinkedIn account disconnected.', 'success');
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    } finally {
+      setIsLinkedInBusy(false);
+      setIsLinkedInModalVisible(false);
+    }
   };
 
   const handlePushToggle = value => {
@@ -304,15 +334,17 @@ const ProfileScreen = ({ navigation }) => {
         }
         message={
           linkedInAccount.connected
-            ? `Connected as ${linkedInAccount.memberName}. Full OAuth management will live on a dedicated LinkedIn Account screen.`
-            : 'Connect your LinkedIn profile via backend OAuth before publishing approved posts.'
+            ? `Connected as ${linkedInAccount.memberName}.`
+            : 'Connect your LinkedIn profile via LinkedIn OAuth before publishing approved posts.'
         }
         actions={[
           {
-            label: linkedInAccount.connected
-              ? 'Simulate Disconnect'
-              : 'Simulate Connect',
-            onPress: handleToggleLinkedInConnection,
+            label: linkedInAccount.connected ? 'Disconnect' : 'Connect LinkedIn',
+            style: linkedInAccount.connected ? 'destructive' : undefined,
+            onPress: linkedInAccount.connected
+              ? handleDisconnectLinkedIn
+              : handleConnectLinkedIn,
+            loading: isLinkedInBusy,
           },
           {
             label: 'Close',

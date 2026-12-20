@@ -14,3 +14,8 @@ export const getLinkedInStatus = async () => {
   const response = await apiClient.get('/linkedin/me');
   return response.data;
 };
+
+export const disconnectLinkedInAccount = async () => {
+  const response = await apiClient.delete('/linkedin/me');
+  return response.data;
+};
