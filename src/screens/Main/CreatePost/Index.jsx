@@ -23,7 +23,11 @@ import PromptCheckbox from '../../../components/post/PromptCheckbox/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { getApiErrorMessage } from '../../../services/api/client';
 import { getLinkedInAuthUrl } from '../../../services/linkedin/linkedinAuthApi';
-import { generatePost, updatePostStatus as updatePostStatusApi } from '../../../services/content/postsApi';
+import {
+  generatePost,
+  listPosts,
+  updatePostStatus as updatePostStatusApi,
+} from '../../../services/content/postsApi';
 import { POST_STATUS } from '../../../services/content/mockDashboardData';
 import {
   addGeneratedPost,
@@ -63,12 +67,50 @@ const CreatePostScreen = () => {
     savePrompt && !!savedPrompt && !isEditingPrompt;
 
   useEffect(() => {
+    let cancelled = false;
+    listPosts()
+      .then(posts => {
+        if (cancelled || !Array.isArray(posts)) return;
+        const pending = posts.find(
+          p => p.status === 'pending' || p.status === 'draft',
+        );
+        if (pending) {
+          setGeneratedPost(pending);
+          setShowForm(false);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     if (savePromptEnabled && savedPrompt) {
       setPrompt(savedPrompt);
       setSavePrompt(true);
       setIsEditingPrompt(false);
     }
   }, [savePromptEnabled, savedPrompt]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listPosts()
+      .then(posts => {
+        if (cancelled || !Array.isArray(posts)) return;
+        const pending = posts.find(
+          p => p.status === 'pending' || p.status === 'draft',
+        );
+        if (pending) {
+          setGeneratedPost(pending);
+          setShowForm(false);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Linking, RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,6 +29,15 @@ import {
   getLinkedInAuthUrl,
 } from '../../../services/linkedin/linkedinAuthApi';
 import { disconnectLinkedIn } from '../../../store/slices/linkedinSlice';
+import { toRelativeTime } from '../../../utils/relativeTime';
+import {
+  getUnreadCount,
+  listNotifications,
+} from '../../../services/notifications/notificationsApi';
+import {
+  setNotifications,
+  setUnreadCount,
+} from '../../../store/slices/notificationsSlice';
 import styles from './Style';
 
 const GENERATING_STAGE_LABEL = {
@@ -43,6 +53,7 @@ const DashboardScreen = ({ navigation }) => {
   const user = useSelector(state => state.user);
   const posts = useSelector(state => state.content.posts);
   const notifications = useSelector(state => state.notifications.items);
+  const unreadCount = useSelector(state => state.notifications.unreadCount);
   const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
   const [isLinkedInBusy, setIsLinkedInBusy] = useState(false);
 
@@ -75,11 +86,28 @@ const DashboardScreen = ({ navigation }) => {
     );
   }, [posts]);
 
+  const loadNotifications = useCallback(async () => {
+    try {
+      const [items, count] = await Promise.all([
+        listNotifications(),
+        getUnreadCount(),
+      ]);
+      dispatch(setNotifications(items));
+      dispatch(setUnreadCount(count));
+    } catch (error) {
+      // Non-fatal: the bell icon just keeps showing whatever it last had.
+    }
+  }, [dispatch]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadNotifications();
+    }, [loadNotifications]),
+  );
+
   const handleRefresh = () => {
     setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 650);
+    loadNotifications().finally(() => setRefreshing(false));
   };
 
   const handleCreatePost = () => {
@@ -165,8 +193,11 @@ const DashboardScreen = ({ navigation }) => {
         <DashboardHeader
           userName={user.name}
           avatarUri={user.avatarUri}
-          unreadCount={notifications.length}
-          notifications={notifications.slice(0, 4)}
+          unreadCount={unreadCount}
+          notifications={notifications.slice(0, 4).map(item => ({
+            ...item,
+            timestamp: toRelativeTime(item.createdAt),
+          }))}
           onSeeAllNotifications={handleSeeAllNotifications}
           onProfilePress={handleOpenProfile}
           onLogoutPress={handleLogout}

@@ -1,25 +1,67 @@
-import React, { useState } from 'react';
-import { FlatList, StatusBar, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { FlatList, RefreshControl, StatusBar, View } from 'react-native';
 import AppText from '../../../components/common/AppText/Index';
 import AppTouchable from '../../../components/common/AppTouchable/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
+import { useFocusEffect } from '@react-navigation/native';
 import { ArrowLeft, BellOff, Trash2 } from 'lucide-react-native';
 
 import AppModal from '../../../components/common/AppModal/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { getNotificationMeta } from '../../../services/content/notificationMeta';
-import { clearAllNotifications } from '../../../store/slices/notificationsSlice';
+import {
+  clearAllNotificationsApi,
+  listNotifications,
+  markAllNotificationsRead,
+} from '../../../services/notifications/notificationsApi';
+import {
+  clearAllNotifications,
+  setNotifications,
+  setUnreadCount,
+} from '../../../store/slices/notificationsSlice';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { useToast } from '../../../context/ToastContext';
+import { toRelativeTime } from '../../../utils/relativeTime';
 import styles from './Style';
 
 const NotificationHistoryScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const { showToast } = useToast();
   const notifications = useSelector(state => state.notifications.items);
   const [isClearModalVisible, setIsClearModalVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const handleClearAll = () => {
-    dispatch(clearAllNotifications());
+  const loadNotifications = useCallback(async () => {
+    try {
+      const items = await listNotifications();
+      dispatch(setNotifications(items));
+      await markAllNotificationsRead();
+      dispatch(setUnreadCount(0));
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    }
+  }, [dispatch, showToast]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadNotifications();
+    }, [loadNotifications]),
+  );
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    loadNotifications().finally(() => setRefreshing(false));
+  };
+
+  const handleClearAll = async () => {
     setIsClearModalVisible(false);
+    try {
+      await clearAllNotificationsApi();
+      dispatch(clearAllNotifications());
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    }
   };
 
   const renderItem = ({ item }) => {
@@ -34,7 +76,9 @@ const NotificationHistoryScreen = ({ navigation }) => {
         <View style={styles.textGroup}>
           <View style={styles.titleRow}>
             <AppText style={styles.title}>{item.title}</AppText>
-            <AppText style={styles.timestamp}>{item.timestamp}</AppText>
+            <AppText style={styles.timestamp}>
+              {toRelativeTime(item.createdAt)}
+            </AppText>
           </View>
           <AppText style={styles.message}>{item.message}</AppText>
         </View>
@@ -92,6 +136,14 @@ const NotificationHistoryScreen = ({ navigation }) => {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={renderEmptyState}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={COLORS.primary}
+            colors={[COLORS.primary]}
+          />
+        }
       />
 
       <AppModal

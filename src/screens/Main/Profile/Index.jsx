@@ -35,7 +35,9 @@ import {
 } from '../../../services/linkedin/linkedinAuthApi';
 import { disconnectLinkedIn } from '../../../store/slices/linkedinSlice';
 import { clearSession } from '../../../store/slices/sessionSlice';
+import { resetNotifications } from '../../../store/slices/notificationsSlice';
 import { clearPersistedSession } from '../../../utils/persistedSession';
+import { teardownPushNotifications } from '../../../services/notifications/pushNotifications';
 import styles from './Style';
 
 const ProfileScreen = ({ navigation }) => {
@@ -117,7 +119,9 @@ const ProfileScreen = ({ navigation }) => {
 
   const handleConfirmSignOut = () => {
     setIsSignOutModalVisible(false);
+    teardownPushNotifications();
     dispatch(clearSession());
+    dispatch(resetNotifications());
     clearPersistedSession();
     navigation?.getParent?.()?.replace?.('Login');
   };

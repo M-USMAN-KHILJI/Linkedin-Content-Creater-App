@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Linking } from 'react-native';
+import { getMessaging, onMessage } from '@react-native-firebase/messaging';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   NavigationContainer,
@@ -15,6 +16,9 @@ import { setSession } from '../store/slices/sessionSlice';
 import { setLinkedInAccount } from '../store/slices/linkedinSlice';
 import { updateProfile } from '../store/slices/userSlice';
 import { getApiErrorMessage } from '../services/api/client';
+import { initPushNotifications } from '../services/notifications/pushNotifications';
+import { savePersistedSession } from '../utils/persistedSession';
+import { setupPushNotifications } from '../services/notifications/pushNotifications';
 
 import SplashScreen from '../screens/Splash Screen/index';
 import LoginScreen from '../screens/Auth/Login/Index';
@@ -33,13 +37,37 @@ const Stack = createNativeStackNavigator();
 const StackNavigation = () => {
   const navigationRef = useNavigationContainerRef();
   const dispatch = useDispatch();
-  const { showToast } = useToast();
   const isAuthenticated = useSelector(state => state.session.isAuthenticated);
+  const { showToast } = useToast();
 
-  // Replaces the LinkedIn mock/placeholder data with whatever is really
-  // stored for this user (see GET /linkedin/me), covering every path that
-  // leads to an authenticated session: normal login, LinkedIn login, and a
-  // restored "Remember Me" session.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let cleanup = () => {};
+    initPushNotifications(remoteMessage => {
+      const title = remoteMessage?.notification?.title;
+      const body = remoteMessage?.notification?.body;
+      if (title || body) {
+        showToast(body ? `${title}: ${body}` : title, 'info');
+      }
+    }).then(unsub => {
+      if (typeof unsub === 'function') cleanup = unsub;
+    });
+    return () => cleanup();
+  }, [isAuthenticated, showToast]);
+
+  // Shows a toast for a push notification received while the app is open
+  // and in the foreground (OS-level banners only appear for background/quit).
+  useEffect(() => {
+    const unsubscribe = onMessage(getMessaging(), async remoteMessage => {
+      const title = remoteMessage.notification?.title;
+      const body = remoteMessage.notification?.body;
+      if (title || body) {
+        showToast([title, body].filter(Boolean).join(': '), 'info');
+      }
+    });
+    return unsubscribe;
+  }, [showToast]);
+
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -74,9 +102,16 @@ const StackNavigation = () => {
 
       if (url.startsWith('linkedinapp://linkedin-callback')) {
         const queryString = url.split('?')[1] || '';
-        const params = new URLSearchParams(queryString);
-        const error = params.get('error');
-        const code = params.get('code');
+        const params = {};
+        queryString.split('&').forEach(pair => {
+          if (!pair) return;
+          const [rawKey, rawVal = ''] = pair.split('=');
+          params[decodeURIComponent(rawKey)] = decodeURIComponent(
+            rawVal.replace(/\+/g, ' '),
+          );
+        });
+        const error = params.error;
+        const code = params.code;
 
         if (error) {
           showToast(decodeURIComponent(error), 'error');
@@ -85,6 +120,11 @@ const StackNavigation = () => {
         if (code) {
           try {
             const response = await exchangeLinkedInCode(code);
+            await savePersistedSession({
+              accessToken: response.access_token,
+              refreshToken: response.refresh_token,
+              user: response.user,
+            });
             dispatch(
               setSession({
                 accessToken: response.access_token,

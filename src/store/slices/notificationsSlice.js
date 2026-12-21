@@ -1,20 +1,35 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { MOCK_NOTIFICATIONS } from '../../services/content/mockNotifications';
 
 const initialState = {
-  items: MOCK_NOTIFICATIONS,
+  items: [],
+  unreadCount: 0,
 };
 
 const notificationsSlice = createSlice({
   name: 'notifications',
   initialState,
   reducers: {
+    setNotifications(state, action) {
+      state.items = action.payload;
+    },
+    setUnreadCount(state, action) {
+      state.unreadCount = action.payload;
+    },
     clearAllNotifications(state) {
       state.items = [];
+      state.unreadCount = 0;
+    },
+    resetNotifications() {
+      return initialState;
     },
   },
 });
 
-export const { clearAllNotifications } = notificationsSlice.actions;
+export const {
+  setNotifications,
+  setUnreadCount,
+  clearAllNotifications,
+  resetNotifications,
+} = notificationsSlice.actions;
 
 export default notificationsSlice.reducer;
