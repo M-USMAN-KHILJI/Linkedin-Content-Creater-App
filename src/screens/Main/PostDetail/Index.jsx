@@ -10,12 +10,14 @@ import PostPreviewCard from '../../../components/post/PostPreviewCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { getApiErrorMessage } from '../../../services/api/client';
 import { updatePostStatus as updatePostStatusApi } from '../../../services/content/postsApi';
-import { POST_STATUS } from '../../../services/content/mockDashboardData';
-import { replacePost, updatePostStatus } from '../../../store/slices/contentSlice';
+import { POST_STATUS } from '../../../services/content/postStatus';
+import { useToast } from '../../../context/ToastContext';
+import { replacePost } from '../../../store/slices/contentSlice';
 import styles from './Style';
 
 const PostDetailScreen = ({ route, navigation }) => {
   const dispatch = useDispatch();
+  const { showToast } = useToast();
   const { postId } = route?.params || {};
   const post = useSelector(state =>
     state.content.posts.find(item => item.postId === postId),
@@ -43,11 +45,14 @@ const PostDetailScreen = ({ route, navigation }) => {
     }
   };
 
-  const handleReject = target => {
-    dispatch(
-      updatePostStatus({ postId: target.postId, status: POST_STATUS.REJECTED }),
-    );
-    updatePostStatusApi(target.postId, POST_STATUS.REJECTED).catch(() => {});
+  const handleReject = async target => {
+    try {
+      dispatch(
+        replacePost(await updatePostStatusApi(target.postId, POST_STATUS.REJECTED)),
+      );
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+    }
   };
 
   return (

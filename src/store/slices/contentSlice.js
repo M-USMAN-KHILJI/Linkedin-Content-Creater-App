@@ -1,13 +1,10 @@
 import { createSlice } from '@reduxjs/toolkit';
-import {
-  MOCK_POSTS,
-  POST_STATUS,
-} from '../../services/content/mockDashboardData';
+import { clearSession } from './sessionSlice';
 
 const initialState = {
   savedPrompt: '',
   savePromptEnabled: false,
-  posts: MOCK_POSTS,
+  posts: [],
 };
 
 const contentSlice = createSlice({
@@ -23,23 +20,15 @@ const contentSlice = createSlice({
       state.savedPrompt = '';
       state.savePromptEnabled = false;
     },
-    addGeneratedPost(state, action) {
-      state.posts.unshift(action.payload);
+    setPosts(state, action) {
+      state.posts = action.payload;
     },
-    updatePostStatus(state, action) {
-      const { postId, status } = action.payload;
-      const target = state.posts.find(p => p.postId === postId);
-      if (target) {
-        // Never allow transitioning a REJECTED version directly to PUBLISHED
-        if (
-          target.status === POST_STATUS.REJECTED &&
-          (status === POST_STATUS.APPROVED || status === POST_STATUS.PUBLISHED)
-        ) {
-          return;
-        }
-        target.status = status;
-        target.updatedAt = 'Just now';
-      }
+    addGeneratedPost(state, action) {
+      // The list may already have been reloaded with this post in it.
+      state.posts = [
+        action.payload,
+        ...state.posts.filter(p => p.postId !== action.payload.postId),
+      ];
     },
     // Overwrites a post with the backend's response after a status change
     // that involves a real side effect (e.g. publishing to LinkedIn), so the
@@ -53,13 +42,15 @@ const contentSlice = createSlice({
       }
     },
   },
+  // One user's posts must not stay on screen for the next one.
+  extraReducers: builder => builder.addCase(clearSession, () => initialState),
 });
 
 export const {
   setSavedPromptConfig,
   clearSavedPrompt,
+  setPosts,
   addGeneratedPost,
-  updatePostStatus,
   replacePost,
 } = contentSlice.actions;
 

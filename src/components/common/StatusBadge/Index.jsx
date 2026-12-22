@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import AppText from '../AppText/Index';
 import { COLORS } from '../../../constants/Display';
-import { POST_STATUS } from '../../../services/content/mockDashboardData';
+import { POST_STATUS } from '../../../services/content/postStatus';
 import styles from './Style';
 
 const STATUS_CONFIG = {

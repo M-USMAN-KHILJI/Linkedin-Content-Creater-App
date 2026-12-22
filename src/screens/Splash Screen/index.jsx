@@ -76,7 +76,7 @@ const SplashScreen = ({ navigation }) => {
       />
       <View style={styles.container}>
         <Image source={logoImage} style={styles.logo} resizeMode="contain" />
-        <AppText style={styles.appName}>YourApp</AppText>
+        <AppText style={styles.appName}>Mavrick</AppText>
         <AppText style={styles.tagline}>Smart. Simple. Together.</AppText>
 
         <View style={styles.loaderContainer}>

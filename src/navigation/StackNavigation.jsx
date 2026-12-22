@@ -18,7 +18,7 @@ import { updateProfile } from '../store/slices/userSlice';
 import { getApiErrorMessage } from '../services/api/client';
 import { initPushNotifications } from '../services/notifications/pushNotifications';
 import { savePersistedSession } from '../utils/persistedSession';
-import { setupPushNotifications } from '../services/notifications/pushNotifications';
+import { getProfile } from '../services/users/usersApi';
 
 import SplashScreen from '../screens/Splash Screen/index';
 import LoginScreen from '../screens/Auth/Login/Index';
@@ -70,6 +70,12 @@ const StackNavigation = () => {
 
   useEffect(() => {
     if (!isAuthenticated) return;
+
+    getProfile()
+      .then(profile => dispatch(updateProfile(profile)))
+      .catch(() => {
+        // Non-fatal: the name and email from sign-in stay on screen.
+      });
 
     getLinkedInStatus()
       .then(status => {

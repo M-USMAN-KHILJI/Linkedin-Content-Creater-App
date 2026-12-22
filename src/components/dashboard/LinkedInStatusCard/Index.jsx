@@ -9,7 +9,6 @@ import styles from './Style';
 const LinkedInStatusCard = ({
   connected = false,
   memberName = '',
-  headline = '',
   onPress,
 }) => {
   return (
@@ -43,7 +42,7 @@ const LinkedInStatusCard = ({
 
           <AppText style={styles.subtitle} numberOfLines={1}>
             {connected
-              ? `${memberName}${headline ? ` • ${headline}` : ''}`
+              ? memberName
               : 'Connect your LinkedIn profile to enable approved publishing'}
           </AppText>
         </View>

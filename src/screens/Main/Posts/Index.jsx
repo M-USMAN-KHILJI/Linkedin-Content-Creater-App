@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, StatusBar, View } from 'react-native';
+import { FlatList, RefreshControl, StatusBar, View } from 'react-native';
 import AppText from '../../../components/common/AppText/Index';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -9,7 +9,8 @@ import CustomInput from '../../../components/CustomInput/Index';
 import FilterChip from '../../../components/common/FilterChip/Index';
 import RecentPostCard from '../../../components/dashboard/RecentPostCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
-import { POST_STATUS } from '../../../services/content/mockDashboardData';
+import { useLoadPosts } from '../../../hooks/useLoadPosts';
+import { POST_STATUS } from '../../../services/content/postStatus';
 import styles from './Style';
 
 const FILTERS = [
@@ -22,6 +23,8 @@ const FILTERS = [
 
 const PostsScreen = ({ route, navigation }) => {
   const posts = useSelector(state => state.content.posts);
+  const { isLoading, error, reload } = useLoadPosts();
+  const [refreshing, setRefreshing] = useState(false);
 
   const [activeFilter, setActiveFilter] = useState(
     route?.params?.filterStatus || 'ALL',
@@ -70,7 +73,23 @@ const PostsScreen = ({ route, navigation }) => {
     navigation?.navigate?.('PostDetail', { postId: post.postId });
   };
 
+  const handleRefresh = () => {
+    setRefreshing(true);
+    reload().finally(() => setRefreshing(false));
+  };
+
   const renderEmptyState = () => {
+    if (posts.length === 0 && (isLoading || error)) {
+      return (
+        <View style={styles.emptyState}>
+          <AppText style={styles.emptyTitle}>
+            {isLoading ? 'Loading your posts...' : 'Your posts could not be loaded'}
+          </AppText>
+          {error ? <AppText style={styles.emptySubtitle}>{error}</AppText> : null}
+        </View>
+      );
+    }
+
     const hasQuery = searchQuery.trim().length > 0;
     return (
       <View style={styles.emptyState}>
@@ -144,6 +163,14 @@ const PostsScreen = ({ route, navigation }) => {
           />
         )}
         ListEmptyComponent={renderEmptyState}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={COLORS.primary}
+            colors={[COLORS.primary]}
+          />
+        }
       />
     </SafeAreaView>
   );

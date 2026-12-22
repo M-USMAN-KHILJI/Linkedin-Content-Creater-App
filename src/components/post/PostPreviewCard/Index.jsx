@@ -5,7 +5,7 @@ import AppText from '../../common/AppText/Index';
 import AppTouchable from '../../common/AppTouchable/Index';
 import { Check, ExternalLink, RotateCw, ShieldAlert, X } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
-import { POST_STATUS } from '../../../services/content/mockDashboardData';
+import { POST_STATUS } from '../../../services/content/postStatus';
 import StatusBadge from '../../common/StatusBadge/Index';
 import UserAvatar from '../../common/UserAvatar/Index';
 import styles from './Style';
@@ -61,9 +61,7 @@ const PostPreviewCard = ({ post, onAccept, onReject }) => {
             style={styles.postImage}
             resizeMode="cover"
           />
-          <AppText style={styles.aiDisclosure}>
-            AI-generated image • Version {post.version}
-          </AppText>
+          <AppText style={styles.aiDisclosure}>AI-generated image</AppText>
         </View>
       ) : null}
 

@@ -37,13 +37,6 @@ const styles = StyleSheet.create({
   otpWrapper: {
     marginBottom: hp(1.2),
   },
-  mockHintText: {
-    fontSize: FONT_SIZE.xs,
-    fontFamily: FONT_FAMILY.regular,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    marginBottom: hp(1.2),
-  },
   statusBanner: {
     width: '100%',
     backgroundColor: COLORS.primaryLight,

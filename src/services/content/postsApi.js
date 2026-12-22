@@ -1,27 +1,14 @@
-import apiClient from '../api/client';
-
-// The backend returns image URLs as a path (e.g. "/media/posts/xyz.jpg") since
-// its own externally-reachable host/port varies (emulator alias, LAN IP, adb
-// reverse tunnel). Join it with the API's own origin, derived from the
-// configured API base URL by stripping the "/api/v1" suffix.
-const API_ORIGIN = apiClient.defaults.baseURL.replace(/\/api\/v1\/?$/, '');
-
-const toAbsoluteImageUrl = path => {
-  if (!path) return null;
-  if (/^https?:\/\//i.test(path)) return path;
-  return `${API_ORIGIN}${path}`;
-};
+import apiClient, { toAbsoluteUrl } from '../api/client';
 
 const mapPost = data => ({
   postId: data.postId,
   topic: data.prompt,
   postText: data.postText,
   hashtags: data.hashtags || [],
-  imageUrl: toAbsoluteImageUrl(data.imageUrl),
+  imageUrl: toAbsoluteUrl(data.imageUrl),
   sources: data.sources || [],
   status: data.status,
   errorMessage: data.errorMessage || null,
-  version: 1,
   sourcesCount: (data.sources || []).length,
   updatedAt: data.updatedAt,
 });
@@ -32,7 +19,7 @@ export const generatePost = async prompt => {
   const response = await apiClient.post(
     '/content/posts/generate',
     { prompt },
-    { timeout: 120000 },
+    { timeout: 330000 },
   );
   return mapPost(response.data);
 };

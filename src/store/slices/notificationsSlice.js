@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { clearSession } from './sessionSlice';
 
 const initialState = {
   items: [],
@@ -19,17 +20,14 @@ const notificationsSlice = createSlice({
       state.items = [];
       state.unreadCount = 0;
     },
-    resetNotifications() {
-      return initialState;
-    },
   },
+  extraReducers: builder => builder.addCase(clearSession, () => initialState),
 });
 
 export const {
   setNotifications,
   setUnreadCount,
   clearAllNotifications,
-  resetNotifications,
 } = notificationsSlice.actions;
 
 export default notificationsSlice.reducer;

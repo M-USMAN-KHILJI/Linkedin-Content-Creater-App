@@ -10,7 +10,8 @@ import AuthScreenContainer from '../../../components/AuthScreenContainer/Index';
 import CustomButton from '../../../components/CustomButton/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
-import { changeMockPassword } from '../../../services/auth/mockPasswordService';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { changePassword } from '../../../services/auth/authApi';
 import { changePasswordSchema } from '../../../utils/authValidation';
 import styles from './Style';
 
@@ -26,12 +27,13 @@ const ChangePasswordScreen = ({ navigation }) => {
   const confirmRef = useRef(null);
 
   const [currentError, setCurrentError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccessVisible, setIsSuccessVisible] = useState(false);
 
   const { values, errors, setFieldValue, handleBlur, validateAll, resetForm } =
     useAuthForm(changePasswordSchema, INITIAL_VALUES);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const result = validateAll();
 
     if (!result.success) {
@@ -45,19 +47,21 @@ const ChangePasswordScreen = ({ navigation }) => {
       return;
     }
 
-    const response = changeMockPassword(
-      result.data.currentPassword,
-      result.data.newPassword,
-    );
-    if (!response.success) {
-      setCurrentError(response.error);
+    setIsSubmitting(true);
+    try {
+      await changePassword({
+        currentPassword: result.data.currentPassword,
+        newPassword: result.data.newPassword,
+      });
+      Keyboard.dismiss();
+      resetForm();
+      setIsSuccessVisible(true);
+    } catch (error) {
+      setCurrentError(getApiErrorMessage(error));
       currentRef.current?.focus();
-      return;
+    } finally {
+      setIsSubmitting(false);
     }
-
-    Keyboard.dismiss();
-    resetForm();
-    setIsSuccessVisible(true);
   };
 
   const handleDone = () => {
@@ -125,6 +129,8 @@ const ChangePasswordScreen = ({ navigation }) => {
         <CustomButton
           title="Update Password"
           onPress={handleSubmit}
+          loading={isSubmitting}
+          disabled={isSubmitting}
           style={styles.submitButton}
         />
       </View>

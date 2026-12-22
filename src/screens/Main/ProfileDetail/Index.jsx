@@ -22,6 +22,9 @@ import CustomInput from '../../../components/CustomInput/Index';
 import EditableAvatar from '../../../components/profile/EditableAvatar/Index';
 import LinkedInAccountCard from '../../../components/profile/LinkedInAccountCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
+import { useToast } from '../../../context/ToastContext';
+import { getApiErrorMessage } from '../../../services/api/client';
+import { saveProfile } from '../../../services/users/usersApi';
 import { updateProfile } from '../../../store/slices/userSlice';
 import styles from './Style';
 
@@ -30,22 +33,26 @@ const PHOTO_OPTIONS = {
   maxWidth: 800,
   maxHeight: 800,
   quality: 0.8,
+  includeBase64: true,
 };
 
 const ProfileDetailScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const { showToast } = useToast();
   const user = useSelector(state => state.user);
   const linkedIn = useSelector(state => state.linkedin);
 
   const [name, setName] = useState(user.name);
   const [avatarUri, setAvatarUri] = useState(user.avatarUri);
+  const [photoBase64, setPhotoBase64] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [isSheetVisible, setIsSheetVisible] = useState(false);
   const [pendingSource, setPendingSource] = useState(null);
   const [photoError, setPhotoError] = useState('');
 
   const trimmedName = name.trim();
   const isDirty = trimmedName !== user.name || avatarUri !== user.avatarUri;
-  const canSave = isDirty && trimmedName.length > 0;
+  const canSave = isDirty && trimmedName.length > 0 && !isSaving;
 
   const chooseSource = source => {
     setPendingSource(source);
@@ -74,6 +81,7 @@ const ProfileDetailScreen = ({ navigation }) => {
         setPhotoError(failureMessage);
       } else if (!result.didCancel && result.assets?.[0]?.uri) {
         setAvatarUri(result.assets[0].uri);
+        setPhotoBase64(result.assets[0].base64);
       }
     } catch (error) {
       setPhotoError(failureMessage);
@@ -82,12 +90,24 @@ const ProfileDetailScreen = ({ navigation }) => {
 
   const handleRemovePhoto = () => {
     setAvatarUri(null);
+    setPhotoBase64(null);
     setIsSheetVisible(false);
   };
 
-  const handleSave = () => {
-    dispatch(updateProfile({ name: trimmedName, avatarUri }));
-    navigation.goBack();
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const profile = await saveProfile({
+        name: trimmedName,
+        photoBase64: photoBase64 || undefined,
+        removePhoto: !avatarUri && Boolean(user.avatarUri),
+      });
+      dispatch(updateProfile(profile));
+      navigation.goBack();
+    } catch (error) {
+      showToast(getApiErrorMessage(error), 'error');
+      setIsSaving(false);
+    }
   };
 
   const sheetActions = [
@@ -186,7 +206,7 @@ const ProfileDetailScreen = ({ navigation }) => {
         </ScrollView>
 
         <View style={styles.footer}>
-          <CustomButton title="Save Changes" onPress={handleSave} disabled={!canSave} />
+          <CustomButton title="Save Changes" onPress={handleSave} loading={isSaving} disabled={!canSave} />
         </View>
       </KeyboardAvoidingView>
 

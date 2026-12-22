@@ -2,9 +2,10 @@ import React from 'react';
 import { View } from 'react-native';
 import AppText from '../../common/AppText/Index';
 import AppTouchable from '../../common/AppTouchable/Index';
-import { ChevronRight, Globe, Layers } from 'lucide-react-native';
+import { ChevronRight, Globe } from 'lucide-react-native';
 import { COLORS, wp } from '../../../constants/Display';
-import { POST_STATUS } from '../../../services/content/mockDashboardData';
+import { POST_STATUS } from '../../../services/content/postStatus';
+import { toRelativeTime } from '../../../utils/relativeTime';
 import StatusBadge from '../../common/StatusBadge/Index';
 import styles from './Style';
 
@@ -28,7 +29,7 @@ const RecentPostCard = ({ post, onPress, showAction = true }) => {
     >
       <View style={styles.topRow}>
         <StatusBadge status={post.status} />
-        <AppText style={styles.timestamp}>{post.updatedAt}</AppText>
+        <AppText style={styles.timestamp}>{toRelativeTime(post.updatedAt)}</AppText>
       </View>
 
       <AppText style={styles.topic} numberOfLines={2}>
@@ -46,10 +47,6 @@ const RecentPostCard = ({ post, onPress, showAction = true }) => {
             <AppText style={styles.metaText}>
               {post.sourcesCount} {post.sourcesCount === 1 ? 'source' : 'sources'}
             </AppText>
-          </View>
-          <View style={styles.metaItem}>
-            <Layers size={wp(3.5)} color={COLORS.mutedText} />
-            <AppText style={styles.metaText}>v{post.version}</AppText>
           </View>
         </View>
 

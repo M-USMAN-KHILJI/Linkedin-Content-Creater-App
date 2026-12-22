@@ -9,12 +9,25 @@ import {
   requestPermission,
 } from '@react-native-firebase/messaging';
 import apiClient from '../api/client';
+import { unregisterDeviceToken } from './notificationsApi';
 
 export const registerDeviceToken = async token => {
   await apiClient.post('/notifications/device-tokens', {
     token,
     platform: Platform.OS,
   });
+};
+
+/** Stops this device from receiving the signed-out user's notifications. */
+export const teardownPushNotifications = async () => {
+  try {
+    const token = await getToken(getMessaging());
+    if (token) {
+      await unregisterDeviceToken(token);
+    }
+  } catch (_err) {
+    // Best effort: signing out must work without a connection.
+  }
 };
 
 export const requestNotificationPermission = async () => {

@@ -25,16 +25,14 @@ import { getApiErrorMessage } from '../../../services/api/client';
 import { getLinkedInAuthUrl } from '../../../services/linkedin/linkedinAuthApi';
 import {
   generatePost,
-  listPosts,
   updatePostStatus as updatePostStatusApi,
 } from '../../../services/content/postsApi';
-import { POST_STATUS } from '../../../services/content/mockDashboardData';
+import { POST_STATUS } from '../../../services/content/postStatus';
 import {
   addGeneratedPost,
   clearSavedPrompt,
   replacePost,
   setSavedPromptConfig,
-  updatePostStatus,
 } from '../../../store/slices/contentSlice';
 import styles from './Style';
 
@@ -67,50 +65,12 @@ const CreatePostScreen = () => {
     savePrompt && !!savedPrompt && !isEditingPrompt;
 
   useEffect(() => {
-    let cancelled = false;
-    listPosts()
-      .then(posts => {
-        if (cancelled || !Array.isArray(posts)) return;
-        const pending = posts.find(
-          p => p.status === 'pending' || p.status === 'draft',
-        );
-        if (pending) {
-          setGeneratedPost(pending);
-          setShowForm(false);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
     if (savePromptEnabled && savedPrompt) {
       setPrompt(savedPrompt);
       setSavePrompt(true);
       setIsEditingPrompt(false);
     }
   }, [savePromptEnabled, savedPrompt]);
-
-  useEffect(() => {
-    let cancelled = false;
-    listPosts()
-      .then(posts => {
-        if (cancelled || !Array.isArray(posts)) return;
-        const pending = posts.find(
-          p => p.status === 'pending' || p.status === 'draft',
-        );
-        if (pending) {
-          setGeneratedPost(pending);
-          setShowForm(false);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -209,17 +169,22 @@ const CreatePostScreen = () => {
     }
   };
 
-  const handleRejectPost = post => {
-    dispatch(updatePostStatus({ postId: post.postId, status: POST_STATUS.REJECTED }));
+  const handleRejectPost = async post => {
+    setGenerationError('');
+    try {
+      dispatch(
+        replacePost(await updatePostStatusApi(post.postId, POST_STATUS.REJECTED)),
+      );
+    } catch (error) {
+      setGenerationError(getApiErrorMessage(error));
+      return;
+    }
     setGeneratedPost(null);
     setShowForm(true);
     setPromptError('');
     if (!savePrompt) {
       setPrompt('');
     }
-    // Persist the decision; the local status update above already reflects
-    // it immediately, so a slow/failed request here doesn't block the UI.
-    updatePostStatusApi(post.postId, POST_STATUS.REJECTED).catch(() => {});
   };
 
   const handleAcceptPost = async post => {

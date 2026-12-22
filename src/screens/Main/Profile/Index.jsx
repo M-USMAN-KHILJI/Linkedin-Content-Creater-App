@@ -15,8 +15,6 @@ import {
   LogOut,
   Mail,
   ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
   Trash2,
 } from 'lucide-react-native';
 
@@ -34,23 +32,36 @@ import {
   getLinkedInAuthUrl,
 } from '../../../services/linkedin/linkedinAuthApi';
 import { disconnectLinkedIn } from '../../../store/slices/linkedinSlice';
-import { clearSession } from '../../../store/slices/sessionSlice';
-import { resetNotifications } from '../../../store/slices/notificationsSlice';
-import { clearPersistedSession } from '../../../utils/persistedSession';
-import { teardownPushNotifications } from '../../../services/notifications/pushNotifications';
+import { updateProfile } from '../../../store/slices/userSlice';
+import { saveNotificationPreferences } from '../../../services/users/usersApi';
+import { signOut } from '../../../utils/signOut';
 import styles from './Style';
+
+const POST_ALERTS = [
+  {
+    key: 'postReady',
+    label: 'Post Ready for Review',
+    subtitle: 'A new draft is finished and needs your approval',
+  },
+  {
+    key: 'published',
+    label: 'Published',
+    subtitle: 'Your post went live on LinkedIn',
+  },
+  {
+    key: 'rejectedFailed',
+    label: 'Rejected / Failed',
+    subtitle: 'A post was rejected or publishing failed',
+  },
+];
 
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const { showToast } = useToast();
   const user = useSelector(state => state.user);
+  const preferences = user.notificationPreferences;
   const linkedInAccount = useSelector(state => state.linkedin);
 
-  const [pushEnabled, setPushEnabled] = useState(true);
-  const [notifyGeneration, setNotifyGeneration] = useState(true);
-  const [notifyApproval, setNotifyApproval] = useState(true);
-  const [notifyPublished, setNotifyPublished] = useState(true);
-  const [notifyRejectedFailed, setNotifyRejectedFailed] = useState(true);
   const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
   const [isLinkedInBusy, setIsLinkedInBusy] = useState(false);
   const [isSignOutModalVisible, setIsSignOutModalVisible] = useState(false);
@@ -94,18 +105,17 @@ const ProfileScreen = ({ navigation }) => {
     }
   };
 
-  const handlePushToggle = value => {
-    setPushEnabled(value);
-    if (!value) {
-      setNotifyGeneration(false);
-      setNotifyApproval(false);
-      setNotifyPublished(false);
-      setNotifyRejectedFailed(false);
-    } else {
-      setNotifyGeneration(true);
-      setNotifyApproval(true);
-      setNotifyPublished(true);
-      setNotifyRejectedFailed(true);
+  // Shows the change at once, then keeps what the backend saved (or undoes it).
+  const handlePreferenceChange = async changes => {
+    const previous = user.notificationPreferences;
+    const next = { ...previous, ...changes };
+    dispatch(updateProfile({ notificationPreferences: next }));
+    try {
+      const { notificationPreferences } = await saveNotificationPreferences(next);
+      dispatch(updateProfile({ notificationPreferences }));
+    } catch (error) {
+      dispatch(updateProfile({ notificationPreferences: previous }));
+      showToast(getApiErrorMessage(error), 'error');
     }
   };
 
@@ -117,12 +127,9 @@ const ProfileScreen = ({ navigation }) => {
     setIsSignOutModalVisible(false);
   };
 
-  const handleConfirmSignOut = () => {
+  const handleConfirmSignOut = async () => {
     setIsSignOutModalVisible(false);
-    teardownPushNotifications();
-    dispatch(clearSession());
-    dispatch(resetNotifications());
-    clearPersistedSession();
+    await signOut(dispatch);
     navigation?.getParent?.()?.replace?.('Login');
   };
 
@@ -156,7 +163,6 @@ const ProfileScreen = ({ navigation }) => {
         <LinkedInStatusCard
           connected={linkedInAccount.connected}
           memberName={linkedInAccount.memberName}
-          headline={linkedInAccount.headline}
           onPress={handleLinkedInPress}
         />
 
@@ -183,65 +189,21 @@ const ProfileScreen = ({ navigation }) => {
             icon={<Bell size={wp(4.6)} color={COLORS.primaryDark} />}
             label="Push Notifications"
             subtitle="Master switch for all push alerts"
-            switchValue={pushEnabled}
-            onSwitchChange={handlePushToggle}
+            switchValue={Boolean(preferences?.pushEnabled)}
+            onSwitchChange={pushEnabled => handlePreferenceChange({ pushEnabled })}
+            disabled={!preferences}
           />
-          <SettingsRow
-            label="Generation Complete"
-            subtitle="Topic research and drafting finished"
-            switchValue={notifyGeneration}
-            onSwitchChange={setNotifyGeneration}
-            disabled={!pushEnabled}
-          />
-          <SettingsRow
-            label="Approval Required"
-            subtitle="A new draft is ready for your review"
-            switchValue={notifyApproval}
-            onSwitchChange={setNotifyApproval}
-            disabled={!pushEnabled}
-          />
-          <SettingsRow
-            label="Published"
-            subtitle="Your post went live on LinkedIn"
-            switchValue={notifyPublished}
-            onSwitchChange={setNotifyPublished}
-            disabled={!pushEnabled}
-          />
-          <SettingsRow
-            label="Rejected / Failed"
-            subtitle="A post was rejected or publishing failed"
-            switchValue={notifyRejectedFailed}
-            onSwitchChange={setNotifyRejectedFailed}
-            disabled={!pushEnabled}
-            isLast
-          />
-        </View>
-
-        <AppText style={styles.sectionLabel}>Content Preferences</AppText>
-        <View style={styles.sectionCard}>
-          <SettingsRow
-            icon={<SlidersHorizontal size={wp(4.6)} color={COLORS.primaryDark} />}
-            label="Default Tone & Length"
-            subtitle="Professional • Medium length"
-            onPress={() =>
-              showComingSoon(
-                'Default Tone & Length',
-                'Saved content preferences will sync with your account once the backend is connected.',
-              )
-            }
-          />
-          <SettingsRow
-            icon={<Sparkles size={wp(4.6)} color={COLORS.primaryDark} />}
-            label="Hashtag Preference"
-            subtitle="Auto-generate 3-5 relevant hashtags"
-            onPress={() =>
-              showComingSoon(
-                'Hashtag Preference',
-                'Customize hashtag count and style in a future update.',
-              )
-            }
-            isLast
-          />
+          {POST_ALERTS.map(({ key, label, subtitle }, index) => (
+            <SettingsRow
+              key={key}
+              label={label}
+              subtitle={subtitle}
+              switchValue={Boolean(preferences?.pushEnabled && preferences[key])}
+              onSwitchChange={value => handlePreferenceChange({ [key]: value })}
+              disabled={!preferences?.pushEnabled}
+              isLast={index === POST_ALERTS.length - 1}
+            />
+          ))}
         </View>
 
         <AppText style={styles.sectionLabel}>Privacy & Data</AppText>
@@ -289,7 +251,7 @@ const ProfileScreen = ({ navigation }) => {
             onPress={() =>
               showComingSoon(
                 'Contact Support',
-                'Reach us at support@example.com once this is live.',
+                'Contact details will be added here soon.',
               )
             }
             isLast

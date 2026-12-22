@@ -21,7 +21,7 @@ import LinkedInStatusCard from '../../../components/dashboard/LinkedInStatusCard
 import RecentPostCard from '../../../components/dashboard/RecentPostCard/Index';
 import StatsCard from '../../../components/dashboard/StatsCard/Index';
 import { COLORS, wp } from '../../../constants/Display';
-import { POST_STATUS } from '../../../services/content/mockDashboardData';
+import { POST_STATUS } from '../../../services/content/postStatus';
 import { useToast } from '../../../context/ToastContext';
 import { getApiErrorMessage } from '../../../services/api/client';
 import {
@@ -29,6 +29,8 @@ import {
   getLinkedInAuthUrl,
 } from '../../../services/linkedin/linkedinAuthApi';
 import { disconnectLinkedIn } from '../../../store/slices/linkedinSlice';
+import { useLoadPosts } from '../../../hooks/useLoadPosts';
+import { signOut } from '../../../utils/signOut';
 import { toRelativeTime } from '../../../utils/relativeTime';
 import {
   getUnreadCount,
@@ -45,6 +47,8 @@ const GENERATING_STAGE_LABEL = {
   [POST_STATUS.GENERATING]: 'Drafting your post and image...',
 };
 
+const RECENT_POSTS_COUNT = 5;
+
 const DashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const { showToast } = useToast();
@@ -52,6 +56,7 @@ const DashboardScreen = ({ navigation }) => {
   const linkedInAccount = useSelector(state => state.linkedin);
   const user = useSelector(state => state.user);
   const posts = useSelector(state => state.content.posts);
+  const { isLoading, error: postsError, reload: reloadPosts } = useLoadPosts();
   const notifications = useSelector(state => state.notifications.items);
   const unreadCount = useSelector(state => state.notifications.unreadCount);
   const [isLinkedInModalVisible, setIsLinkedInModalVisible] = useState(false);
@@ -107,7 +112,9 @@ const DashboardScreen = ({ navigation }) => {
 
   const handleRefresh = () => {
     setRefreshing(true);
-    loadNotifications().finally(() => setRefreshing(false));
+    Promise.all([loadNotifications(), reloadPosts()]).finally(() =>
+      setRefreshing(false),
+    );
   };
 
   const handleCreatePost = () => {
@@ -161,7 +168,8 @@ const DashboardScreen = ({ navigation }) => {
     navigation?.navigate?.('NotificationHistory');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOut(dispatch);
     navigation?.getParent?.()?.replace?.('Login');
   };
 
@@ -206,7 +214,6 @@ const DashboardScreen = ({ navigation }) => {
         <LinkedInStatusCard
           connected={linkedInAccount.connected}
           memberName={linkedInAccount.memberName}
-          headline={linkedInAccount.headline}
           onPress={handleLinkedInCardPress}
         />
 
@@ -283,14 +290,22 @@ const DashboardScreen = ({ navigation }) => {
 
           {posts.length === 0 ? (
             <View style={styles.emptyCard}>
-              <AppText style={styles.emptyTitle}>No posts yet</AppText>
+              <AppText style={styles.emptyTitle}>
+                {isLoading
+                  ? 'Loading your posts...'
+                  : postsError
+                  ? 'Your posts could not be loaded'
+                  : 'No posts yet'}
+              </AppText>
               <AppText style={styles.emptySubtitle}>
-                Tap Create Post above to generate your first researched LinkedIn
-                post.
+                {isLoading
+                  ? ''
+                  : postsError ||
+                    'Tap Create Post above to generate your first researched LinkedIn post.'}
               </AppText>
             </View>
           ) : (
-            posts.map(post => (
+            posts.slice(0, RECENT_POSTS_COUNT).map(post => (
               <RecentPostCard
                 key={post.postId}
                 post={post}

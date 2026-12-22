@@ -1,9 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { clearSession } from './sessionSlice';
 
 const initialState = {
   name: '',
   email: '',
   avatarUri: null,
+  // Null until GET /users/me has answered.
+  notificationPreferences: null,
 };
 
 const userSlice = createSlice({
@@ -11,13 +14,10 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     updateProfile(state, action) {
-      state.name = action.payload.name;
-      state.avatarUri = action.payload.avatarUri;
-      if (action.payload.email) {
-        state.email = action.payload.email;
-      }
+      return { ...state, ...action.payload };
     },
   },
+  extraReducers: builder => builder.addCase(clearSession, () => initialState),
 });
 
 export const { updateProfile } = userSlice.actions;

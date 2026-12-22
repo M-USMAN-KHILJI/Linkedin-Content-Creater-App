@@ -86,6 +86,16 @@ apiClient.interceptors.response.use(
 );
 
 /**
+ * The backend returns its own files as a path (e.g. "/media/posts/xyz.jpg")
+ * because its reachable host varies (emulator alias, LAN IP, adb reverse).
+ */
+export const toAbsoluteUrl = path => {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${baseURL.replace(/\/api\/v1\/?$/, '')}${path}`;
+};
+
+/**
  * Normalizes every failure into a single human-readable message, preferring
  * the backend's `detail` field (see app/core/exceptions.py and the
  * RequestValidationError handler in app/main.py on the backend).
