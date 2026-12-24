@@ -1,4 +1,5 @@
 import React from 'react';
+import { Linking } from 'react-native';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
@@ -54,7 +55,7 @@ const samplePost = {
   postText: 'AI agents are reshaping how teams work.',
   hashtags: ['#AI', '#Innovation'],
   imageUrl: 'http://10.45.70.104:8000/media/posts/post_123.jpg',
-  sources: [{ title: 'Example Source', url: 'https://example.com' }],
+  sources: [{ title: 'Example Source', url: 'https://www.example.com/news/1' }],
   status: 'PENDING_APPROVAL',
   version: 1,
   sourcesCount: 1,
@@ -102,6 +103,25 @@ describe('CreatePostScreen', () => {
 
     expect(getByText('#AI')).toBeTruthy();
     expect(getByText('Generated Post Preview')).toBeTruthy();
+  });
+
+  it('lists the sources with their website and opens one when tapped', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    generatePost.mockResolvedValueOnce(samplePost);
+
+    const { getByText, getByPlaceholderText } = await renderScreen();
+
+    await typePrompt(getByPlaceholderText, 'AI agents this year');
+    fireEvent.press(getByText('Generate Post'));
+
+    await waitFor(() => {
+      expect(getByText('1. Example Source')).toBeTruthy();
+    });
+    expect(getByText('example.com')).toBeTruthy();
+
+    fireEvent.press(getByText('1. Example Source'));
+    expect(openURL).toHaveBeenCalledWith('https://www.example.com/news/1');
+    openURL.mockRestore();
   });
 
   it('shows the backend error message and lets the user retry when generation fails', async () => {

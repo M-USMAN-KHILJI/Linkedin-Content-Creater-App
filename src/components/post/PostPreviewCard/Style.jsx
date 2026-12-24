@@ -96,6 +96,12 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.bold,
     fontWeight: '700',
     color: COLORS.textPrimary,
+    marginBottom: hp(0.3),
+  },
+  sourcesHint: {
+    fontSize: FONT_SIZE.xs,
+    fontFamily: FONT_FAMILY.regular,
+    color: COLORS.mutedText,
     marginBottom: hp(0.6),
   },
   sourceItem: {
@@ -105,11 +111,18 @@ const styles = StyleSheet.create({
     paddingVertical: hp(0.45),
     gap: wp(2),
   },
-  sourceLabel: {
+  sourceText: {
     flex: 1,
+  },
+  sourceLabel: {
     fontSize: FONT_SIZE.xs,
     fontFamily: FONT_FAMILY.medium,
     color: COLORS.primary,
+  },
+  sourceSite: {
+    fontSize: FONT_SIZE.xs,
+    fontFamily: FONT_FAMILY.regular,
+    color: COLORS.mutedText,
   },
   safetyNotice: {
     flexDirection: 'row',

@@ -12,7 +12,7 @@ import {
 // value is ever missing, so a misconfigured build fails loudly in dev
 // instead of silently pointing at localhost (which is NOT the host machine
 // from inside an Android emulator).
-const baseURL = API_BASE_URL || 'http://10.0.2.2:8000/api/v1';
+export const baseURL = API_BASE_URL || 'http://10.0.2.2:8000/api/v1';
 
 const apiClient = axios.create({
   baseURL,

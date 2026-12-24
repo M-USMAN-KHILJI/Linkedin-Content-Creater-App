@@ -13,6 +13,7 @@ import AuthDivider from '../../../components/AuthDivider/Index';
 import { COLORS, wp } from '../../../constants/Display';
 import { useAuthForm } from '../../../hooks/useAuthForm';
 import { getApiErrorMessage } from '../../../services/api/client';
+import { setAdminToken } from '../../../services/admin/adminApi';
 import { login } from '../../../services/auth/authApi';
 import { getLinkedInAuthUrl } from '../../../services/linkedin/linkedinAuthApi';
 import { useToast } from '../../../context/ToastContext';
@@ -78,6 +79,12 @@ const LoginScreen = ({ navigation }) => {
         email: result.data.email,
         password: result.data.password,
       });
+      if (response.is_admin) {
+        // Not a user session: it is never remembered and opens only this screen.
+        setAdminToken(response.access_token);
+        navigation?.replace?.('AdminPanel');
+        return;
+      }
       dispatch(
         setSession({
           accessToken: response.access_token,

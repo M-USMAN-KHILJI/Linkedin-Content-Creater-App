@@ -19,7 +19,7 @@ export const generatePost = async prompt => {
   const response = await apiClient.post(
     '/content/posts/generate',
     { prompt },
-    { timeout: 330000 },
+    { timeout: 360000 },
   );
   return mapPost(response.data);
 };

@@ -10,6 +10,14 @@ import StatusBadge from '../../common/StatusBadge/Index';
 import UserAvatar from '../../common/UserAvatar/Index';
 import styles from './Style';
 
+// "https://www.postgresql.org/about/news" -> "postgresql.org"
+const getSiteName = url =>
+  (url || '')
+    .replace(/^https?:\/\//i, '')
+    .split(/[/?#]/)[0]
+    .replace(/^.*@/, '')
+    .replace(/^www\./i, '');
+
 const PostPreviewCard = ({ post, onAccept, onReject }) => {
   const linkedInAccount = useSelector(state => state.linkedin);
   const authorName = linkedInAccount.memberName || 'You';
@@ -67,17 +75,26 @@ const PostPreviewCard = ({ post, onAccept, onReject }) => {
 
       {post.sources && post.sources.length > 0 ? (
         <View style={styles.sourcesBox}>
-          <AppText style={styles.sourcesTitle}>Verified Research Sources</AppText>
-          {post.sources.map(src => (
+          <AppText style={styles.sourcesTitle}>Sources</AppText>
+          <AppText style={styles.sourcesHint}>
+            Tap a source to check the facts. This list is not posted to LinkedIn.
+          </AppText>
+          {post.sources.map((src, index) => (
             <AppTouchable
               key={src.url}
               activeOpacity={0.7}
               onPress={() => handleOpenSource(src.url)}
               style={styles.sourceItem}
+              accessibilityRole="link"
             >
-              <AppText style={styles.sourceLabel} numberOfLines={1}>
-                {src.title}
-              </AppText>
+              <View style={styles.sourceText}>
+                <AppText style={styles.sourceLabel} numberOfLines={2}>
+                  {`${index + 1}. ${src.title || getSiteName(src.url)}`}
+                </AppText>
+                <AppText style={styles.sourceSite} numberOfLines={1}>
+                  {getSiteName(src.url)}
+                </AppText>
+              </View>
               <ExternalLink size={wp(3.6)} color={COLORS.primary} />
             </AppTouchable>
           ))}
